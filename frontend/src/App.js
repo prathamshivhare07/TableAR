@@ -16,8 +16,8 @@ function Protected({ children, roles }) {
     const { user } = useAuth();
     if (user === undefined) {
         return (
-            <div className="min-h-screen grid place-items-center bg-[#F9F8F6]">
-                <div className="font-display text-3xl animate-pulse">Loading…</div>
+            <div className="min-h-screen grid place-items-center sunlit-backdrop">
+                <div className="font-editorial text-3xl text-[#271811] animate-pulse">Loading…</div>
             </div>
         );
     }

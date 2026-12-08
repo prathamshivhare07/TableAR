@@ -1,0 +1,154 @@
+{
+  "clip1": {
+    "count": 98,
+    "baseDesktop": "/flow-frames/desktop/clip1",
+    "baseMobile": "/flow-frames/mobile/clip1",
+    "desktopSize": [
+      1920,
+      1080
+    ],
+    "mobileSize": [
+      1280,
+      720
+    ],
+    "desktopMB": 7.32,
+    "mobileMB": 4.04,
+    "cues": [
+      {
+        "frame": 0,
+        "t": 0.0,
+        "topLeft": "#C7B392",
+        "bottomLeft": "#E3D3B8"
+      },
+      {
+        "frame": 24,
+        "t": 0.247,
+        "topLeft": "#C7B393",
+        "bottomLeft": "#E3D3B9"
+      },
+      {
+        "frame": 49,
+        "t": 0.505,
+        "topLeft": "#C7B393",
+        "bottomLeft": "#E2D3B9"
+      },
+      {
+        "frame": 73,
+        "t": 0.753,
+        "topLeft": "#C7B292",
+        "bottomLeft": "#E3D3B9"
+      },
+      {
+        "frame": 97,
+        "t": 1.0,
+        "topLeft": "#C7B393",
+        "bottomLeft": "#E2D3B8"
+      }
+    ]
+  },
+  "clip2": {
+    "count": 98,
+    "baseDesktop": "/flow-frames/desktop/clip2",
+    "baseMobile": "/flow-frames/mobile/clip2",
+    "desktopSize": [
+      1920,
+      1080
+    ],
+    "mobileSize": [
+      1280,
+      720
+    ],
+    "desktopMB": 7.46,
+    "mobileMB": 4.28,
+    "cues": [
+      {
+        "frame": 0,
+        "t": 0.0,
+        "topLeft": "#C7B291",
+        "bottomLeft": "#E2D3B8"
+      },
+      {
+        "frame": 24,
+        "t": 0.247,
+        "topLeft": "#C6B191",
+        "bottomLeft": "#E2D2B8"
+      },
+      {
+        "frame": 49,
+        "t": 0.505,
+        "topLeft": "#C3AD8C",
+        "bottomLeft": "#E2D2B8"
+      },
+      {
+        "frame": 73,
+        "t": 0.753,
+        "topLeft": "#BFA988",
+        "bottomLeft": "#E4D4BA"
+      },
+      {
+        "frame": 97,
+        "t": 1.0,
+        "topLeft": "#BEA888",
+        "bottomLeft": "#E5D5BC"
+      }
+    ]
+  },
+  "timeline": {
+    "clip1End": 0.32,
+    "crossfade1Start": 0.315,
+    "crossfade1End": 0.345,
+    "clip2Start": 0.34,
+    "clip2End": 0.71,
+    "crossfade2Start": 0.705,
+    "crossfade2End": 0.73,
+    "clip3Start": 0.725,
+    "clip3End": 0.93
+  },
+  "clip3": {
+    "count": 92,
+    "baseDesktop": "/flow-frames/desktop/clip3",
+    "baseMobile": "/flow-frames/mobile/clip3",
+    "desktopSize": [
+      1920,
+      1080
+    ],
+    "mobileSize": [
+      1280,
+      720
+    ],
+    "desktopMB": 5.46,
+    "mobileMB": 3.16,
+    "cues": [
+      {
+        "frame": 0,
+        "t": 0.0,
+        "topLeft": "#BFAB8A",
+        "bottomLeft": "#E8DAC0"
+      },
+      {
+        "frame": 23,
+        "t": 0.253,
+        "topLeft": "#BDA888",
+        "bottomLeft": "#E5D6BD"
+      },
+      {
+        "frame": 46,
+        "t": 0.505,
+        "topLeft": "#B6A07F",
+        "bottomLeft": "#E6D8BE"
+      },
+      {
+        "frame": 69,
+        "t": 0.758,
+        "topLeft": "#B29A79",
+        "bottomLeft": "#E6D7BD"
+      },
+      {
+        "frame": 91,
+        "t": 1.0,
+        "topLeft": "#B19877",
+        "bottomLeft": "#E5D6BC"
+      }
+    ]
+  }
+}

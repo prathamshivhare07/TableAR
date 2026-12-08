@@ -1,10 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "sonner";
-import { ShoppingBag, X, Minus, Plus, Cube, ArrowLeft, MapPin, CheckCircle, VideoCamera } from "@phosphor-icons/react";
+import {
+    ArrowLeft, CheckCircle, Cube, MapPin, Minus, Plus,
+    ShoppingBag, Sparkle, VideoCamera, X
+} from "@phosphor-icons/react";
 import { API } from "../lib/api";
 import ModelViewer from "../components/ModelViewer";
+import BrandWordmark from "../components/editorial/BrandWordmark";
 
 const FALLBACK_DISH_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80";
 
@@ -32,7 +36,7 @@ export default function DinerMenuPage() {
     const tableCode = sp.get("table") || null;
     const [data, setData] = useState(null);
     const [selectedCat, setSelectedCat] = useState("all");
-    const [detail, setDetail] = useState(null); // dish
+    const [detail, setDetail] = useState(null);
     const [showCart, setShowCart] = useState(false);
     const [closingCart, setClosingCart] = useState(false);
     const [cart, setCart] = useLocalCart(slug);
@@ -54,16 +58,6 @@ export default function DinerMenuPage() {
             .then((r) => setData(r.data))
             .catch(() => toast.error("Restaurant not found"));
     }, [slug, tableCode]);
-
-    const dishesByCat = useMemo(() => {
-        if (!data) return {};
-        const g = {};
-        for (const d of data.dishes) {
-            g[d.category_id] = g[d.category_id] || [];
-            g[d.category_id].push(d);
-        }
-        return g;
-    }, [data]);
 
     const cartCount = cart.reduce((a, i) => a + i.qty, 0);
     const cartTotal = cart.reduce((a, i) => a + i.qty * i.price, 0);
@@ -102,16 +96,20 @@ export default function DinerMenuPage() {
             setCart([]);
             setPlaced(res);
             setShowCart(false);
-        } catch (e) {
+        } catch {
             toast.error("Failed to place order");
-        } finally { setPlacing(false); }
+        } finally {
+            setPlacing(false);
+        }
     }
 
-    if (!data) return (
-        <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F9F8F6] flex items-center justify-center">
-            <div className="font-display text-3xl animate-pulse">Loading…</div>
-        </div>
-    );
+    if (!data) {
+        return (
+            <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip sunlit-backdrop flex items-center justify-center">
+                <div className="font-editorial text-3xl text-[#271811] animate-pulse">Preparing Menu…</div>
+            </div>
+        );
+    }
 
     const { tenant, categories } = data;
     const shownDishes = selectedCat === "all"
@@ -119,43 +117,54 @@ export default function DinerMenuPage() {
         : data.dishes.filter((d) => d.category_id === selectedCat);
 
     return (
-        <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F9F8F6] pb-36" data-testid="diner-menu-page">
-            {/* Header */}
+        <div
+            className="min-h-[100dvh] w-full max-w-full overflow-x-clip sunlit-backdrop text-[#271811] pb-36"
+            data-testid="diner-menu-page"
+        >
+            {/* Editorial Hero Header */}
             <div className="relative">
-                <div className="h-44 md:h-60 bg-black overflow-hidden relative">
+                <div className="h-48 md:h-64 bg-[#271811] overflow-hidden relative">
                     <img
                         src={tenant.hero_image}
                         alt={tenant.name}
                         onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = FALLBACK_DISH_IMG; }}
-                        className="w-full h-full object-cover opacity-80"
+                        className="w-full h-full object-cover opacity-85"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#271811]/70 via-[#271811]/15 to-[#271811]/35" />
                 </div>
-                <div className="absolute top-4 left-4 z-10">
+
+                <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between max-w-2xl mx-auto">
                     <button
+                        type="button"
                         onClick={() => nav("/")}
-                        className="w-10 h-10 rounded-full bg-white hard-border grid place-items-center shadow-md active:scale-95 transition-transform hover:bg-gray-50"
+                        className="w-10 h-10 rounded-full glass-linen border border-[#271811]/15 grid place-items-center shadow-sm active:scale-95 transition-transform hover:bg-[#FAF6F0]"
                         data-testid="diner-back-btn"
                         aria-label="Back to home"
                     >
-                        <ArrowLeft size={18} weight="bold" />
+                        <ArrowLeft size={17} weight="bold" className="text-[#271811]" />
                     </button>
+                    {tableCode && (
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#271811]/90 text-[#FAF6F0] text-[11px] font-bold uppercase tracking-[0.14em] backdrop-blur-md">
+                            <MapPin size={13} weight="fill" className="text-[#D29876]" />
+                            {formatTable(tableCode)}
+                        </span>
+                    )}
                 </div>
-                <div className="max-w-2xl mx-auto px-5 -mt-12 relative z-10">
-                    <div className="bg-white hard-border p-5 hard-shadow rounded-2xl">
-                        <div className="text-[10px] uppercase tracking-widest font-extrabold text-[#FC8019]">Now Serving</div>
-                        <h1 className="font-display text-4xl mt-1 leading-tight">{tenant.name}</h1>
-                        <div className="text-sm text-gray-600 mt-1 font-medium">{tenant.tagline}</div>
-                        <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                            {tableCode && (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FC8019] text-white border-2 border-black rounded-lg text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
-                                    <MapPin size={13} weight="fill" /> {formatTable(tableCode)}
-                                </span>
-                            )}
-                            <span className="tag text-[11px] font-bold">
-                                <Cube size={13} weight="bold" className="text-[#FC8019]" /> WebAR 3D
+
+                <div className="max-w-2xl mx-auto px-4 sm:px-5 -mt-14 relative z-10">
+                    <div className="glass-linen rounded-3xl border border-[#271811]/12 p-5 sm:p-6 shadow-[0_18px_42px_-16px_rgba(39,24,17,0.20)]">
+                        <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#9A4D2E]">
+                            Now Serving
+                        </div>
+                        <h1 className="font-editorial text-4xl sm:text-5xl mt-1 text-[#271811] leading-tight">
+                            {tenant.name}
+                        </h1>
+                        <p className="text-sm text-[#6A584C] mt-1.5 font-medium">{tenant.tagline}</p>
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                            <span className="editorial-tag">
+                                <Cube size={12} weight="bold" className="text-[#9A4D2E]" /> WebAR 1:1
                             </span>
-                            <span className="tag text-[11px] font-bold">
+                            <span className="editorial-tag">
                                 {data.dishes.length} Dishes
                             </span>
                         </div>
@@ -163,185 +172,230 @@ export default function DinerMenuPage() {
                 </div>
             </div>
 
-            {/* Category pills */}
-            <div className="max-w-2xl mx-auto px-5 mt-6 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            {/* Category Pill Strip */}
+            <div className="max-w-2xl mx-auto px-4 sm:px-5 mt-6 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 <div className="flex gap-2 whitespace-nowrap pb-1">
-                    <CatPill active={selectedCat === "all"} onClick={() => setSelectedCat("all")} label="All Dishes" testId="diner-cat-all" />
+                    <CatPill
+                        active={selectedCat === "all"}
+                        onClick={() => setSelectedCat("all")}
+                        label="All Dishes"
+                        testId="diner-cat-all"
+                    />
                     {categories.map((c) => (
-                        <CatPill key={c.id} active={selectedCat === c.id} onClick={() => setSelectedCat(c.id)} label={`${c.emoji || ""} ${c.name}`} testId={`diner-cat-${c.id}`} />
+                        <CatPill
+                            key={c.id}
+                            active={selectedCat === c.id}
+                            onClick={() => setSelectedCat(c.id)}
+                            label={`${c.emoji ? c.emoji + " " : ""}${c.name}`}
+                            testId={`diner-cat-${c.id}`}
+                        />
                     ))}
                 </div>
             </div>
 
-            {/* Dish list */}
-            <div className="max-w-2xl mx-auto px-5 mt-4 space-y-4">
-                {shownDishes.map((d) => (
-                    <div
-                        key={d.id}
-                        className="bg-white hard-border overflow-hidden flex transition-all duration-150 hover:shadow-[4px_4px_0px_0px_#0A0A0A] rounded-2xl group"
-                        data-testid={`diner-dish-${d.id}`}
-                    >
-                        <div className="flex-1 p-4 min-w-0 flex flex-col justify-between">
-                            <div>
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    {d.is_signature && (
-                                        <span className="inline-flex items-center px-2 py-0.5 bg-black text-white text-[10px] font-black uppercase tracking-wider rounded-md">
-                                            Signature
-                                        </span>
-                                    )}
-                                    {d.model_status === "ready" && d.model_url && (
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFF3E7] text-[#FC8019] border border-[#FC8019] text-[10px] font-black uppercase tracking-wider rounded-md">
-                                            <Cube size={12} weight="bold" /> 3D AR
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="font-display text-2xl mt-1.5 truncate text-[#0A0A0A]">{d.name}</div>
-                                <div className="text-xs text-gray-600 mt-1 line-clamp-2 leading-relaxed">{d.description}</div>
-                            </div>
-                            <div className="mt-3.5 flex items-center justify-between pt-1">
-                                <div className="font-display text-2xl text-[#FC8019] tracking-tight">
-                                    ₹{d.price.toFixed(2)}
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {d.model_status === "ready" && d.model_url && (
-                                        <button
-                                            onClick={() => setDetail(d)}
-                                            className="ghost-btn px-3 py-1.5 text-xs inline-flex items-center gap-1.5 active:scale-95 font-extrabold uppercase tracking-wide rounded-xl"
-                                            data-testid={`diner-preview-${d.id}`}
-                                        >
-                                            <Cube size={14} weight="bold" /> 3D View
-                                        </button>
-                                    )}
-                                    <button
-                                        onClick={() => addToCart(d)}
-                                        className="pill-orange px-4 py-1.5 text-xs active:scale-95 font-extrabold uppercase tracking-wide shadow-sm"
-                                        data-testid={`diner-add-${d.id}`}
-                                    >
-                                        Add +
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <button
-                            onClick={() => (d.model_status === "ready" && d.model_url) ? setDetail(d) : addToCart(d)}
-                            className="w-32 sm:w-36 bg-[#FFF3E7] shrink-0 relative overflow-hidden group-hover:opacity-95 transition-opacity"
-                            aria-label={`View ${d.name}`}
+            {/* Editorial Dish Feed */}
+            <div className="max-w-2xl mx-auto px-4 sm:px-5 mt-5 space-y-4">
+                {shownDishes.map((d) => {
+                    const has3D = d.model_status === "ready" && d.model_url;
+                    return (
+                        <div
+                            key={d.id}
+                            className="editorial-card bg-[#FAF6F0]/95 overflow-hidden flex transition-all duration-200 hover:border-[#271811]/25 group"
+                            data-testid={`diner-dish-${d.id}`}
                         >
-                            <img
-                                src={d.image_url}
-                                alt={d.name}
-                                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = FALLBACK_DISH_IMG; }}
-                                className="w-full h-full object-cover"
-                            />
-                            {d.model_status === "ready" && d.model_url && (
-                                <div className="absolute bottom-2 right-2 px-2 py-1 rounded-md bg-black/80 text-white flex items-center gap-1 text-[10px] font-bold backdrop-blur-sm shadow">
-                                    <Cube size={12} weight="bold" /> 3D
+                            <div className="flex-1 p-4 sm:p-5 min-w-0 flex flex-col justify-between">
+                                <div>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        {d.is_signature && (
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#271811] text-[#FAF6F0] text-[10px] font-bold uppercase tracking-[0.14em]">
+                                                <Sparkle size={10} weight="fill" className="text-[#D29876]" />
+                                                Signature
+                                            </span>
+                                        )}
+                                        {has3D && (
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAE0D0] text-[#9A4D2E] text-[10px] font-bold uppercase tracking-[0.14em]">
+                                                <Cube size={11} weight="bold" /> 3D AR
+                                            </span>
+                                        )}
+                                    </div>
+                                    <h2 className="font-editorial text-2xl mt-2 truncate text-[#271811]">{d.name}</h2>
+                                    <p className="text-xs text-[#6A584C] mt-1 line-clamp-2 leading-relaxed">{d.description}</p>
                                 </div>
-                            )}
-                        </button>
-                    </div>
-                ))}
+
+                                <div className="mt-4 flex items-center justify-between gap-2 pt-1 flex-wrap">
+                                    <div className="font-mono text-lg font-bold text-[#9A4D2E] tabular-nums">
+                                        ₹{d.price.toFixed(2)}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        {has3D && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setDetail(d)}
+                                                className="btn-outline-espresso px-3 py-1.5 text-[11px] inline-flex items-center gap-1.5 min-h-[36px]"
+                                                data-testid={`diner-preview-${d.id}`}
+                                            >
+                                                <Cube size={13} weight="bold" /> 3D View
+                                            </button>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => addToCart(d)}
+                                            className="btn-espresso px-4 py-1.5 text-[11px] min-h-[36px]"
+                                            data-testid={`diner-add-${d.id}`}
+                                        >
+                                            Add +
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => (has3D ? setDetail(d) : addToCart(d))}
+                                className="w-28 sm:w-36 bg-[#EAE0D0] shrink-0 relative overflow-hidden"
+                                aria-label={`View ${d.name}`}
+                            >
+                                <img
+                                    src={d.image_url}
+                                    alt={d.name}
+                                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = FALLBACK_DISH_IMG; }}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                />
+                                {has3D && (
+                                    <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#271811]/85 text-[#FAF6F0] flex items-center gap-1 text-[10px] font-bold backdrop-blur-sm">
+                                        <Cube size={11} weight="bold" className="text-[#D29876]" /> 3D
+                                    </div>
+                                )}
+                            </button>
+                        </div>
+                    );
+                })}
             </div>
 
-            {/* Sticky cart */}
+            {/* Sticky Bottom Espresso Cart Pill */}
             {cartCount > 0 && !showCart && (
-                <div className="fixed bottom-5 left-0 right-0 px-5 z-40 animate-in fade-in slide-in-from-bottom-5 duration-200">
+                <div className="fixed bottom-5 left-0 right-0 px-4 sm:px-5 z-40">
                     <button
+                        type="button"
                         onClick={() => setShowCart(true)}
-                        className="w-full max-w-2xl mx-auto flex items-center justify-between bg-[#0A0A0A] text-white px-6 py-4 rounded-full border-2 border-black shadow-[4px_4px_0px_0px_#FC8019] active:scale-[0.97] transition-[transform,box-shadow] duration-150 hover:bg-black"
+                        className="w-full max-w-2xl mx-auto flex items-center justify-between bg-[#271811] text-[#FAF6F0] px-5 sm:px-6 py-3.5 rounded-full shadow-[0_18px_40px_-10px_rgba(39,24,17,0.48)] border border-[#FAF6F0]/15 active:scale-[0.98] transition-transform"
                         data-testid="diner-view-cart-btn"
                     >
-                        <span className="flex items-center gap-2.5 font-extrabold uppercase tracking-widest text-xs">
-                            <span key={cartCount} className="w-6 h-6 rounded-full bg-[#FC8019] text-black grid place-items-center text-xs font-black animate-badge-pop tabular-nums">
+                        <span className="flex items-center gap-2.5 font-bold uppercase tracking-[0.14em] text-xs">
+                            <span
+                                key={cartCount}
+                                className="w-6 h-6 rounded-full bg-[#B56544] text-[#FAF6F0] grid place-items-center text-xs font-bold animate-badge-pop tabular-nums"
+                            >
                                 {cartCount}
                             </span>
                             In Cart
                         </span>
-                        <span className="font-display text-2xl tracking-normal text-white tabular-nums">₹{cartTotal.toFixed(2)}</span>
-                        <span className="text-xs uppercase tracking-widest font-extrabold text-[#FC8019] flex items-center gap-1">
+                        <span className="font-editorial text-2xl text-[#FAF6F0] tabular-nums">
+                            ₹{cartTotal.toFixed(2)}
+                        </span>
+                        <span className="text-xs uppercase tracking-[0.14em] font-bold text-[#D29876] flex items-center gap-1">
                             Review →
                         </span>
                     </button>
                 </div>
             )}
 
-            {/* Cart drawer */}
+            {/* Frosted Cream Cart Drawer */}
             {showCart && (
                 <div
-                    className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end justify-center transition-opacity duration-200 ${
-                        closingCart ? "opacity-0 pointer-events-none" : "animate-in fade-in duration-200"
+                    className={`fixed inset-0 bg-[#271811]/55 backdrop-blur-sm z-50 flex items-end justify-center transition-opacity duration-200 ${
+                        closingCart ? "opacity-0 pointer-events-none" : "fade-in"
                     }`}
                     onClick={closeCart}
                     data-testid="diner-cart-drawer"
                 >
                     <div
-                        className={`w-full max-w-2xl bg-white hard-border max-h-[85vh] flex flex-col rounded-t-3xl overflow-hidden shadow-2xl transition-transform duration-200 ease-out ${
-                            closingCart ? "translate-y-full" : "animate-in slide-in-from-bottom duration-250"
+                        className={`w-full max-w-2xl bg-[#FAF6F0] border-t border-x border-[#271811]/15 max-h-[85vh] flex flex-col rounded-t-3xl overflow-hidden shadow-2xl transition-transform duration-200 ease-out ${
+                            closingCart ? "translate-y-full" : ""
                         }`}
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-5 border-b-2 border-black flex items-center justify-between bg-[#F9F8F6]">
+                        <div className="p-5 sm:p-6 border-b border-[#271811]/10 flex items-center justify-between bg-[#F3ECE1]">
                             <div>
-                                <div className="text-[10px] uppercase tracking-widest font-extrabold text-[#FC8019]">Order Summary</div>
-                                <div className="font-display text-3xl">Your Cart</div>
+                                <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#9A4D2E]">
+                                    Order Summary
+                                </div>
+                                <div className="font-editorial text-3xl text-[#271811]">Your Cart</div>
                             </div>
                             <button
+                                type="button"
                                 onClick={closeCart}
-                                className="w-9 h-9 rounded-full bg-white hard-border grid place-items-center active:scale-[0.97] transition-transform hover:bg-gray-100"
+                                className="w-9 h-9 rounded-full bg-[#FAF6F0] border border-[#271811]/15 grid place-items-center active:scale-95 transition-transform hover:bg-[#EAE0D0]"
                                 data-testid="cart-close-btn"
                                 aria-label="Close cart"
                             >
-                                <X size={18} weight="bold" />
+                                <X size={16} weight="bold" className="text-[#271811]" />
                             </button>
                         </div>
-                        <div className="flex-1 overflow-y-auto scroll-thin p-5 space-y-3.5">
+
+                        <div className="flex-1 overflow-y-auto scroll-thin p-5 space-y-3">
                             {cart.map((it) => (
-                                <div key={it.dish_id} className="flex items-center gap-3.5 p-2 bg-[#F9F8F6] rounded-lg border border-black/10">
+                                <div
+                                    key={it.dish_id}
+                                    className="flex items-center gap-3.5 p-3 bg-[#F3ECE1]/75 rounded-2xl border border-[#271811]/10"
+                                >
                                     <img
                                         src={it.image_url}
                                         alt={it.name}
                                         onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = FALLBACK_DISH_IMG; }}
-                                        className="w-14 h-14 object-cover hard-border rounded-lg"
+                                        className="w-14 h-14 object-cover rounded-xl bg-[#EAE0D0]"
                                     />
                                     <div className="flex-1 min-w-0">
-                                        <div className="font-display text-xl leading-tight truncate">{it.name}</div>
-                                        <div className="text-xs text-gray-600 font-bold mt-0.5">₹{it.price.toFixed(2)} each</div>
+                                        <div className="font-editorial text-xl leading-tight truncate text-[#271811]">
+                                            {it.name}
+                                        </div>
+                                        <div className="font-mono text-xs text-[#6A584C] font-semibold mt-0.5 tabular-nums">
+                                            ₹{it.price.toFixed(2)} each
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-2 bg-white hard-border rounded-lg px-1 py-0.5">
+                                    <div className="flex items-center gap-1.5 bg-[#FAF6F0] border border-[#271811]/15 rounded-full px-1.5 py-1">
                                         <button
+                                            type="button"
                                             onClick={() => updateQty(it.dish_id, -1)}
-                                            className="w-7 h-7 grid place-items-center active:scale-90 hover:bg-[#FFF3E7] rounded-md transition-colors"
+                                            className="w-7 h-7 grid place-items-center active:scale-90 hover:bg-[#EAE0D0] rounded-full transition-colors text-[#271811]"
                                             data-testid={`cart-dec-${it.dish_id}`}
                                             aria-label="Decrease quantity"
                                         >
-                                            <Minus size={13} weight="bold" />
+                                            <Minus size={12} weight="bold" />
                                         </button>
-                                        <span className="font-display text-lg w-5 text-center">{it.qty}</span>
+                                        <span className="font-mono text-sm font-bold w-5 text-center tabular-nums text-[#271811]">
+                                            {it.qty}
+                                        </span>
                                         <button
+                                            type="button"
                                             onClick={() => updateQty(it.dish_id, 1)}
-                                            className="w-7 h-7 grid place-items-center active:scale-90 hover:bg-[#FFF3E7] rounded-md transition-colors"
+                                            className="w-7 h-7 grid place-items-center active:scale-90 hover:bg-[#EAE0D0] rounded-full transition-colors text-[#271811]"
                                             data-testid={`cart-inc-${it.dish_id}`}
                                             aria-label="Increase quantity"
                                         >
-                                            <Plus size={13} weight="bold" />
+                                            <Plus size={12} weight="bold" />
                                         </button>
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <div className="p-5 border-t-2 border-black bg-white">
-                            <div className="flex items-center justify-between mb-2">
-                                <div className="text-xs uppercase tracking-widest font-extrabold text-gray-500">Subtotal</div>
-                                <div className="font-display text-2xl text-[#0A0A0A]">₹{cartTotal.toFixed(2)}</div>
+
+                        <div className="p-5 sm:p-6 border-t border-[#271811]/10 bg-[#FAF6F0]">
+                            <div className="flex items-center justify-between mb-1.5">
+                                <div className="text-xs uppercase tracking-[0.16em] font-bold text-[#6A584C]">Subtotal</div>
+                                <div className="font-mono text-xl font-bold text-[#271811] tabular-nums">
+                                    ₹{cartTotal.toFixed(2)}
+                                </div>
                             </div>
-                            <div className="text-[11px] uppercase tracking-wider font-extrabold text-gray-500 mb-4 flex items-center justify-between">
+                            <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#6A584C] mb-4 flex items-center justify-between">
                                 <span>{tableCode ? `Delivering to ${formatTable(tableCode)}` : "Takeaway / Counter Pickup"}</span>
-                                <span className="text-[#FC8019]">8% Tax Added</span>
+                                <span className="text-[#9A4D2E]">8% Tax Added</span>
                             </div>
                             <button
+                                type="button"
                                 onClick={submitOrder}
                                 disabled={placing}
-                                className="brand-btn w-full py-4 text-sm font-extrabold rounded-xl shadow-[4px_4px_0px_0px_#0A0A0A]"
+                                className="btn-espresso w-full py-4 text-xs uppercase tracking-[0.16em]"
                                 data-testid="diner-submit-order-btn"
                             >
                                 {placing ? "Placing Order…" : `Place Order · ₹${(cartTotal * 1.08).toFixed(2)}`}
@@ -351,33 +405,37 @@ export default function DinerMenuPage() {
                 </div>
             )}
 
-            {/* Dish detail with WebAR */}
-            {detail && <ARPreviewSheet dish={detail} onClose={() => setDetail(null)} onAdd={(d) => { addToCart(d); setDetail(null); }} />}
+            {/* Dish Detail 1:1 WebAR Sheet */}
+            {detail && (
+                <ARPreviewSheet
+                    dish={detail}
+                    onClose={() => setDetail(null)}
+                    onAdd={(d) => { addToCart(d); setDetail(null); }}
+                />
+            )}
 
-            {/* Order placed */}
+            {/* Order Placed Espresso Celebration */}
             {placed && <OrderPlacedSheet order={placed} onClose={() => setPlaced(null)} />}
 
             {/* Footer */}
-            <div className="max-w-2xl mx-auto px-5 mt-12 pt-6 border-t-2 border-black text-center text-xs uppercase tracking-widest font-bold text-gray-500">
-                Powered by <span className="text-[#FC8019] font-display text-base tracking-wide">Table.AR</span>
+            <div className="max-w-2xl mx-auto px-5 mt-12 pt-6 border-t border-[#271811]/12 flex items-center justify-center gap-2 text-xs text-[#6A584C]">
+                <span>Powered by</span>
+                <BrandWordmark />
             </div>
         </div>
     );
 }
 
-// ==========================================
-// SUB-COMPONENTS
-// ==========================================
-
 function CatPill({ active, onClick, label, testId }) {
     return (
         <button
+            type="button"
             onClick={onClick}
             data-testid={testId}
-            className={`px-4 py-2 border-2 border-black text-xs font-extrabold uppercase tracking-wider whitespace-nowrap transition-[transform,background-color,box-shadow] duration-150 active:scale-[0.97] rounded-xl ${
+            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-[transform,background-color,color,border-color] duration-150 active:scale-[0.97] min-h-[38px] ${
                 active
-                    ? "bg-black text-white shadow-[2px_2px_0px_0px_rgba(252,128,25,1)]"
-                    : "bg-white text-black hover:bg-[#FFF3E7] shadow-sm"
+                    ? "bg-[#271811] text-[#FAF6F0] border border-[#271811] shadow-sm"
+                    : "bg-[#FAF6F0]/85 text-[#271811] border border-[#271811]/14 hover:border-[#271811]/35"
             }`}
         >
             {label}
@@ -389,77 +447,80 @@ function ARPreviewSheet({ dish, onClose, onAdd }) {
     const modelViewerRef = useRef(null);
 
     function startAR() {
-        if (modelViewerRef.current && typeof modelViewerRef.current.activateAR === 'function') {
+        if (modelViewerRef.current && typeof modelViewerRef.current.activateAR === "function") {
             modelViewerRef.current.activateAR();
-        } else {
-            console.log("AR engine not ready or unsupported on this device");
         }
     }
 
     return (
-        <div className="fixed inset-0 z-50 bg-[#FFF3E7] flex flex-col" data-testid="ar-preview-sheet">
-            {/* Top Bar Overlay */}
-            <div className="relative z-20 p-4 flex justify-between items-center bg-transparent">
+        <div className="fixed inset-0 z-50 sunlit-backdrop flex flex-col" data-testid="ar-preview-sheet">
+            <div className="relative z-20 p-4 flex justify-between items-center">
                 <button
+                    type="button"
                     onClick={onClose}
-                    className="w-11 h-11 rounded-full bg-white hard-border grid place-items-center shadow-[2px_2px_0px_0px_#0A0A0A] active:scale-[0.97] transition-[transform,background-color] hover:bg-[#FFF3E7]"
+                    className="w-11 h-11 rounded-full glass-linen border border-[#271811]/15 grid place-items-center shadow-sm active:scale-95 transition-transform hover:bg-[#FAF6F0]"
                     data-testid="ar-close-btn"
                     aria-label="Close AR view"
                 >
-                    <X size={20} weight="bold" />
+                    <X size={18} weight="bold" className="text-[#271811]" />
                 </button>
-                
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FC8019] text-white border-2 border-black font-extrabold uppercase tracking-wider text-[11px] rounded-lg shadow-[2px_2px_0px_0px_#0A0A0A]">
-                    <Cube size={14} weight="bold" /> 1:1 Scale WebAR
+
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#271811] text-[#FAF6F0] font-bold uppercase tracking-[0.14em] text-[11px] shadow-sm">
+                    <Cube size={13} weight="bold" className="text-[#D29876]" /> 1:1 Scale WebAR
                 </span>
             </div>
 
-            {/* Interaction Instructions Banner */}
             <div className="relative z-10 flex justify-center -mt-1 px-4 pointer-events-none">
-                <span className="bg-black/80 backdrop-blur-sm text-white text-[11px] font-semibold px-3.5 py-1 rounded-full border border-white/20 tracking-wide shadow">
-                    Drag to spin · Pinch to zoom · Tap "View on Table"
+                <span className="bg-[#271811]/82 backdrop-blur-md text-[#FAF6F0] text-[11px] font-medium px-4 py-1.5 rounded-full tracking-wide shadow">
+                    Drag to spin · Pinch to zoom · Tap View on Table
                 </span>
             </div>
 
-            {/* 3D Model Window */}
             <div className="flex-1 relative w-full flex items-center justify-center p-2 min-h-0" data-testid="ar-model-container">
                 <ModelViewer
                     ref={modelViewerRef}
                     src={dish.model_url}
                     iosSrc={dish.model_usdz_url}
+                    alt={dish.name}
                     className="w-full h-full"
                 />
             </div>
 
-            {/* Bottom Dish Card */}
-            <div className="relative z-20 p-4 bg-gradient-to-t from-[#FFF3E7] to-transparent">
-                <div className="bg-white hard-border p-5 max-w-xl mx-auto hard-shadow rounded-2xl">
+            <div className="relative z-20 p-4 bg-gradient-to-t from-[#EFE7DA] via-[#EFE7DA]/75 to-transparent">
+                <div className="glass-linen border border-[#271811]/12 p-5 max-w-xl mx-auto rounded-3xl shadow-[0_20px_50px_-14px_rgba(39,24,17,0.22)]">
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
-                            <div className="text-[10px] uppercase tracking-widest font-extrabold text-[#FC8019]">Live 3D Preview</div>
-                            <div className="font-display text-3xl truncate mt-0.5 text-[#0A0A0A]">{dish.name}</div>
+                            <div className="text-[11px] uppercase tracking-[0.18em] font-bold text-[#9A4D2E]">
+                                Live 3D Preview
+                            </div>
+                            <div className="font-editorial text-3xl truncate mt-0.5 text-[#271811]">
+                                {dish.name}
+                            </div>
                             {dish.description && (
-                                <div className="text-xs text-gray-600 line-clamp-2 mt-1 font-medium leading-relaxed">{dish.description}</div>
+                                <p className="text-xs text-[#6A584C] line-clamp-2 mt-1 font-medium leading-relaxed">
+                                    {dish.description}
+                                </p>
                             )}
                         </div>
-                        <div className="font-display text-3xl text-[#FC8019] whitespace-nowrap">
+                        <div className="font-mono text-2xl font-bold text-[#9A4D2E] whitespace-nowrap tabular-nums">
                             ₹{dish.price.toFixed(2)}
                         </div>
                     </div>
-                    
-                    {/* Actions */}
+
                     <div className="flex flex-col sm:flex-row gap-3 mt-4 pt-1">
                         <button
+                            type="button"
                             onClick={startAR}
-                            className="flex-1 ghost-btn py-3.5 px-4 flex items-center justify-center gap-2 text-xs uppercase tracking-wider font-extrabold rounded-xl active:scale-[0.97]"
+                            className="flex-1 btn-outline-espresso py-3.5 px-4 flex items-center justify-center gap-2 text-xs uppercase tracking-[0.14em]"
                         >
                             <VideoCamera size={16} weight="bold" />
                             View on Table
                         </button>
 
-                        <button 
-                            onClick={() => onAdd(dish)} 
-                            className="flex-1 brand-btn py-3.5 px-4 flex items-center justify-center gap-2 text-xs uppercase tracking-wider font-extrabold rounded-xl active:scale-[0.97] shadow-[4px_4px_0px_0px_#0A0A0A]"
+                        <button
+                            type="button"
+                            onClick={() => onAdd(dish)}
+                            className="flex-1 btn-espresso py-3.5 px-4 flex items-center justify-center gap-2 text-xs uppercase tracking-[0.14em]"
                             data-testid="ar-add-cart-btn"
                         >
                             <ShoppingBag size={16} weight="bold" />
@@ -474,18 +535,30 @@ function ARPreviewSheet({ dish, onClose, onAdd }) {
 
 function OrderPlacedSheet({ order, onClose }) {
     return (
-        <div className="fixed inset-0 z-50 bg-[#FC8019] flex flex-col items-center justify-center p-6 animate-in fade-in duration-200" data-testid="order-placed-sheet">
-            <CheckCircle size={80} weight="fill" className="text-[#0A0A0A] drop-shadow-md animate-checkmark-spring" />
-            <div className="font-display text-6xl mt-6 text-black text-center tracking-tight">Order in!</div>
-            <div className="text-black/90 mt-2 text-center text-sm font-semibold">The kitchen is on it. Ticket <b>#{order.order_no}</b>.</div>
-            <div className="mt-8 bg-white hard-border p-5 w-full max-w-sm text-center hard-shadow rounded-2xl animate-in zoom-in-95 duration-200">
-                <div className="text-[10px] uppercase tracking-widest font-extrabold text-gray-500">Total Charged</div>
-                <div className="font-display text-5xl mt-1 text-[#0A0A0A] tabular-nums">₹{order.total.toFixed(2)}</div>
-                <div className="text-xs text-gray-500 mt-1 font-bold">Includes 8% tax · Fast Kitchen Dispatch</div>
+        <div
+            className="fixed inset-0 z-50 bg-[#271811] text-[#FAF6F0] flex flex-col items-center justify-center p-6 fade-in"
+            data-testid="order-placed-sheet"
+        >
+            <CheckCircle size={76} weight="fill" className="text-[#D29876] animate-checkmark-spring" />
+            <div className="font-editorial text-5xl sm:text-6xl mt-6 text-center">Order placed</div>
+            <div className="text-[#F3ECE1]/85 mt-2 text-center text-sm font-medium">
+                The kitchen has your ticket <b className="font-mono text-[#D29876]">#{order.order_no}</b>.
+            </div>
+            <div className="mt-8 bg-[#FAF6F0] text-[#271811] p-6 w-full max-w-sm text-center rounded-3xl shadow-2xl">
+                <div className="text-[11px] uppercase tracking-[0.18em] font-bold text-[#6A584C]">
+                    Total Charged
+                </div>
+                <div className="font-editorial text-5xl mt-1 text-[#271811] tabular-nums">
+                    ₹{order.total.toFixed(2)}
+                </div>
+                <div className="text-xs text-[#6A584C] mt-1.5 font-semibold">
+                    Includes 8% tax · Sent to kitchen board
+                </div>
             </div>
             <button
+                type="button"
                 onClick={onClose}
-                className="mt-8 pill-btn px-8 py-3.5 text-xs font-extrabold shadow-lg active:scale-[0.97]"
+                className="mt-8 px-8 py-3.5 rounded-full bg-[#FAF6F0] text-[#271811] hover:bg-[#EAE0D0] text-xs font-bold uppercase tracking-[0.16em] active:scale-[0.97] transition-all"
                 data-testid="order-placed-close"
             >
                 Back to Menu

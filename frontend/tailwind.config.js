@@ -7,12 +7,24 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        editorial: ['"Newsreader Variable"', 'Georgia', 'serif'],
+        sans: ['"Outfit Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        canvas: 'var(--canvas)',
+        linen: 'var(--surface)',
+        sand: 'var(--surface-tint)',
+        espresso: 'var(--espresso)',
+        umber: 'var(--umber)',
+        terracotta: 'var(--terracotta)',
+        clay: 'var(--clay)',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

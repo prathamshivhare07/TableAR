@@ -1,16 +1,18 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Cube, VideoCamera, ArrowClockwise, Download, ArrowUpRight, SignOut, Storefront, MagicWand } from "@phosphor-icons/react";
+import {
+    ArrowClockwise, ArrowUpRight, Cube, Download, MagicWand, SignOut
+} from "@phosphor-icons/react";
 import { http, formatApiError, getToken, API } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import ModelViewer from "../components/ModelViewer";
+import BrandWordmark from "../components/editorial/BrandWordmark";
 
 function StatBox({ label, value }) {
     return (
-        <div className="hard-border bg-white p-5 rounded-xl">
-            <div className="text-[10px] uppercase tracking-widest font-extrabold text-gray-500">{label}</div>
-            <div className="font-display text-4xl mt-1">{value ?? "—"}</div>
+        <div className="editorial-card bg-[#FAF6F0] p-5">
+            <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-[#6A584C]">{label}</div>
+            <div className="font-editorial text-4xl mt-1.5 text-[#271811] tabular-nums">{value ?? "—"}</div>
         </div>
     );
 }
@@ -45,31 +47,59 @@ export default function SuperAdminPage() {
     }, [user, nav]);
 
     return (
-        <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F9F8F6]" data-testid="superadmin-page">
-            <header className="border-b-2 border-black bg-black text-white sticky top-0 z-30">
-                <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F3ECE1] text-[#271811]" data-testid="superadmin-page">
+            <header className="border-b border-[#FAF6F0]/12 bg-[#271811] text-[#FAF6F0] sticky top-0 z-30">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-6">
-                        <Link to="/" className="font-display text-2xl">Table<span className="text-[#FC8019]">.AR</span> · <span className="text-[#FC8019]">SUPER</span></Link>
+                        <Link to="/" className="inline-flex items-center">
+                            <BrandWordmark theme="dark" suffix="SUPER" />
+                        </Link>
                         <nav className="hidden md:flex gap-2">
                             {[
                                 { k: "queue", t: "3D Queue" },
                                 { k: "tenants", t: "Tenants" },
                             ].map(({ k, t }) => (
-                                <button key={k} onClick={() => setTab(k)}
-                                    className={`px-3 py-2 text-xs font-extrabold uppercase tracking-widest rounded-lg transition-colors ${tab === k ? "bg-[#FC8019] text-black" : "hover:bg-white/10"}`}
-                                    data-testid={`super-tab-${k}`}>{t}</button>
+                                <button
+                                    key={k}
+                                    type="button"
+                                    onClick={() => setTab(k)}
+                                    className={`px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] rounded-full transition-colors ${
+                                        tab === k
+                                            ? "bg-[#B56544] text-[#FAF6F0]"
+                                            : "text-[#F3ECE1]/75 hover:bg-[#FAF6F0]/10"
+                                    }`}
+                                    data-testid={`super-tab-${k}`}
+                                >
+                                    {t}
+                                </button>
                             ))}
                         </nav>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button onClick={reload} className="text-white/70 hover:text-white transition-colors" data-testid="super-refresh"><ArrowClockwise size={18} /></button>
-                        <div className="text-xs uppercase tracking-widest font-bold">{user?.email}</div>
-                        <button onClick={() => { logout(); nav("/"); }} className="text-white/60 hover:text-white transition-colors" data-testid="super-logout"><SignOut size={18} /></button>
+                        <button
+                            type="button"
+                            onClick={reload}
+                            className="w-8 h-8 rounded-full hover:bg-[#FAF6F0]/10 grid place-items-center text-[#F3ECE1]/80 hover:text-[#FAF6F0] transition-colors"
+                            data-testid="super-refresh"
+                            aria-label="Refresh queue"
+                        >
+                            <ArrowClockwise size={17} />
+                        </button>
+                        <div className="hidden sm:block text-xs font-semibold text-[#F3ECE1]/80">{user?.email}</div>
+                        <button
+                            type="button"
+                            onClick={() => { logout(); nav("/"); }}
+                            className="w-8 h-8 rounded-full hover:bg-[#FAF6F0]/10 grid place-items-center text-[#F3ECE1]/70 hover:text-[#FAF6F0] transition-colors"
+                            data-testid="super-logout"
+                            aria-label="Log out"
+                        >
+                            <SignOut size={17} />
+                        </button>
                     </div>
                 </div>
             </header>
 
-            <div className="max-w-[1400px] mx-auto p-6 md:p-10">
+            <div className="max-w-[1380px] mx-auto p-5 sm:p-6 md:p-10">
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
                     <StatBox label="Tenants" value={stats?.tenants} />
                     <StatBox label="Total dishes" value={stats?.dishes} />
@@ -82,48 +112,75 @@ export default function SuperAdminPage() {
                     <div className="fade-in" data-testid="super-queue-tab">
                         <div className="flex items-end justify-between mb-6 flex-wrap gap-3">
                             <div>
-                                <div className="text-[10px] uppercase tracking-widest font-extrabold text-[#FC8019]">Human-in-the-loop</div>
-                                <h1 className="font-display text-5xl">3D Model Queue</h1>
-                                <p className="text-sm text-gray-700 mt-2 max-w-2xl">Download each source video, sculpt a WebAR-ready <b>.glb</b> in Meshy Studio / Blender / RealityCapture (target &lt;15MB, embedded textures), and upload it back.</p>
+                                <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#9A4D2E]">
+                                    Model Queue
+                                </div>
+                                <h1 className="font-editorial text-4xl sm:text-5xl text-[#271811] mt-1">3D Model Queue</h1>
+                                <p className="text-sm text-[#6A584C] mt-2 max-w-2xl">
+                                    Download each dish walkaround video, run automated photogrammetry or sculpt a WebAR-ready <b>.glb</b> (&lt;15MB), and publish it back to the diner menu.
+                                </p>
                             </div>
                         </div>
 
                         {queue.length === 0 && (
-                            <div className="hard-border bg-white p-12 text-center text-gray-500 rounded-2xl">
-                                <Cube size={48} className="mx-auto mb-4" />
-                                <div className="font-display text-2xl">Queue clear.</div>
+                            <div className="editorial-card bg-[#FAF6F0] p-12 text-center text-[#6A584C]">
+                                <Cube size={44} className="mx-auto mb-3 text-[#B56544]" />
+                                <div className="font-editorial text-2xl text-[#271811]">Queue clear.</div>
                                 <div className="text-sm mt-1">No pending models across any tenant.</div>
                             </div>
                         )}
 
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 stagger">
                             {queue.map((d) => (
-                                <div key={d.id} className="hard-border bg-white p-4 rounded-2xl" data-testid={`super-queue-item-${d.id}`}>
-                                    <div className="flex items-center justify-between mb-3">
-                                        <div>
-                                            <div className="font-display text-2xl leading-tight">{d.name}</div>
-                                            <div className="text-xs text-gray-600 mt-0.5">{d.tenant?.name} · <span className="text-gray-400">{d.tenant?.slug}</span></div>
+                                <div key={d.id} className="editorial-card bg-[#FAF6F0] p-5" data-testid={`super-queue-item-${d.id}`}>
+                                    <div className="flex items-start justify-between gap-2 mb-3">
+                                        <div className="min-w-0">
+                                            <div className="font-editorial text-2xl leading-tight text-[#271811] truncate">{d.name}</div>
+                                            <div className="text-xs text-[#6A584C] mt-0.5 truncate">
+                                                {d.tenant?.name} · <span className="font-mono opacity-75">{d.tenant?.slug}</span>
+                                            </div>
                                         </div>
-                                        <span className="tag bg-yellow-300 border-black">{d.model_status}</span>
+                                        <span className="editorial-tag bg-[#F8EBD7] text-[#8A4E0F] border-[#A86416]/30 shrink-0">
+                                            {d.model_status}
+                                        </span>
                                     </div>
+
                                     {d.video_url ? (
-                                        <div className="aspect-video bg-black hard-border overflow-hidden mb-3 rounded-xl">
+                                        <div className="aspect-video bg-[#140F0C] border border-[#271811]/15 overflow-hidden mb-4 rounded-2xl">
                                             <video src={d.video_url} controls className="w-full h-full object-contain" data-testid={`super-video-${d.id}`} />
                                         </div>
                                     ) : (
-                                        <div className="aspect-video bg-gray-100 hard-border grid place-items-center text-xs text-gray-500 mb-3 rounded-xl">No video</div>
+                                        <div className="aspect-video bg-[#EAE0D0] border border-[#271811]/12 grid place-items-center text-xs text-[#6A584C] mb-4 rounded-2xl">
+                                            No video
+                                        </div>
                                     )}
+
                                     <div className="flex flex-wrap gap-2">
                                         {d.video_url && (
-                                            <a href={d.video_url} download className="ghost-btn px-3 py-2 text-xs inline-flex items-center gap-2 rounded-xl" data-testid={`super-download-${d.id}`}>
-                                                <Download size={14} weight="bold" /> Download video
+                                            <a
+                                                href={d.video_url}
+                                                download
+                                                className="btn-outline-espresso px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+                                                data-testid={`super-download-${d.id}`}
+                                            >
+                                                <Download size={13} weight="bold" /> Download
                                             </a>
                                         )}
-                                        <button onClick={() => setGenerateFor(d)} className="ghost-btn px-3 py-2 text-xs inline-flex items-center gap-2 rounded-xl" data-testid={`super-generate-${d.id}`}>
-                                            <MagicWand size={14} weight="bold" /> AI Generate
+                                        <button
+                                            type="button"
+                                            onClick={() => setGenerateFor(d)}
+                                            className="btn-outline-espresso px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+                                            data-testid={`super-generate-${d.id}`}
+                                        >
+                                            <MagicWand size={13} weight="bold" className="text-[#9A4D2E]" /> AI Generate
                                         </button>
-                                        <button onClick={() => setUploadFor(d)} className="brand-btn px-3 py-2 text-xs inline-flex items-center gap-2 rounded-xl" data-testid={`super-upload-glb-${d.id}`}>
-                                            <Cube size={14} weight="bold" /> Upload .glb
+                                        <button
+                                            type="button"
+                                            onClick={() => setUploadFor(d)}
+                                            className="btn-espresso px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+                                            data-testid={`super-upload-glb-${d.id}`}
+                                        >
+                                            <Cube size={13} weight="bold" /> Upload .glb
                                         </button>
                                     </div>
                                 </div>
@@ -134,40 +191,48 @@ export default function SuperAdminPage() {
 
                 {tab === "tenants" && (
                     <div className="fade-in" data-testid="super-tenants-tab">
-                        <div className="flex items-end justify-between mb-6">
-                            <div>
-                                <div className="text-[10px] uppercase tracking-widest font-extrabold text-[#FC8019]">Platform</div>
-                                <h1 className="font-display text-5xl">Tenants</h1>
-                            </div>
+                        <div className="mb-6">
+                            <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#9A4D2E]">Platform</div>
+                            <h1 className="font-editorial text-4xl sm:text-5xl text-[#271811] mt-1">Tenants</h1>
                         </div>
-                        <div className="hard-border bg-white overflow-hidden rounded-2xl">
+
+                        <div className="editorial-card bg-[#FAF6F0] overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="bg-black text-white text-[10px] uppercase tracking-widest">
+                                <thead className="bg-[#271811] text-[#FAF6F0] text-[10px] uppercase tracking-[0.18em]">
                                     <tr>
-                                        <th className="text-left px-4 py-3">Restaurant</th>
-                                        <th className="text-left px-4 py-3">Slug</th>
-                                        <th className="text-left px-4 py-3">Plan</th>
-                                        <th className="text-left px-4 py-3">Dishes</th>
-                                        <th className="text-left px-4 py-3">Orders</th>
-                                        <th className="text-left px-4 py-3">Menu</th>
+                                        <th className="text-left px-5 py-3.5">Restaurant</th>
+                                        <th className="text-left px-5 py-3.5">Slug</th>
+                                        <th className="text-left px-5 py-3.5">Plan</th>
+                                        <th className="text-left px-5 py-3.5">Dishes</th>
+                                        <th className="text-left px-5 py-3.5">Orders</th>
+                                        <th className="text-left px-5 py-3.5">Menu</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {tenants.map((t) => (
-                                        <tr key={t.id} className="border-t-2 border-black" data-testid={`super-tenant-row-${t.slug}`}>
-                                            <td className="px-4 py-3 font-display text-xl">{t.name}</td>
-                                            <td className="px-4 py-3 text-gray-500">{t.slug}</td>
-                                            <td className="px-4 py-3"><span className="tag">{t.plan}</span></td>
-                                            <td className="px-4 py-3 font-bold">{t.dish_count}</td>
-                                            <td className="px-4 py-3 font-bold">{t.order_count}</td>
-                                            <td className="px-4 py-3">
-                                                <a href={`/m/${t.slug}`} target="_blank" rel="noreferrer" className="text-[#FC8019] hover:underline font-bold uppercase tracking-widest text-xs inline-flex items-center gap-1">
+                                        <tr key={t.id} className="border-t border-[#271811]/10 hover:bg-[#F3ECE1]/60 transition-colors" data-testid={`super-tenant-row-${t.slug}`}>
+                                            <td className="px-5 py-3.5 font-editorial text-xl text-[#271811]">{t.name}</td>
+                                            <td className="px-5 py-3.5 font-mono text-xs text-[#6A584C]">{t.slug}</td>
+                                            <td className="px-5 py-3.5"><span className="editorial-tag">{t.plan}</span></td>
+                                            <td className="px-5 py-3.5 font-mono font-bold tabular-nums">{t.dish_count}</td>
+                                            <td className="px-5 py-3.5 font-mono font-bold tabular-nums">{t.order_count}</td>
+                                            <td className="px-5 py-3.5">
+                                                <a
+                                                    href={`/m/${t.slug}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="text-[#9A4D2E] hover:underline font-bold uppercase tracking-[0.14em] text-xs inline-flex items-center gap-1"
+                                                >
                                                     Open <ArrowUpRight size={12} />
                                                 </a>
                                             </td>
                                         </tr>
                                     ))}
-                                    {tenants.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No tenants yet.</td></tr>}
+                                    {tenants.length === 0 && (
+                                        <tr>
+                                            <td colSpan={6} className="px-5 py-8 text-center text-[#6A584C]">No tenants yet.</td>
+                                        </tr>
+                                    )}
                                 </tbody>
                             </table>
                         </div>
@@ -188,41 +253,64 @@ export default function SuperAdminPage() {
 function UploadGlbModal({ dish, onClose, onDone }) {
     const [file, setFile] = useState(null);
     const [uploading, setUploading] = useState(false);
+
     async function submit() {
         if (!file) return;
         setUploading(true);
         try {
             const fd = new FormData();
             fd.append("file", file);
-            const r = await http.post(`/superadmin/dishes/${dish.id}/upload-model`, fd, {
+            await http.post(`/superadmin/dishes/${dish.id}/upload-model`, fd, {
                 headers: { "Content-Type": "multipart/form-data" },
             });
-            toast.success("3D model uploaded — live on diner menu");
+            toast.success("3D model uploaded and live on the diner menu.");
             onDone();
         } catch (e) {
             toast.error(formatApiError(e, "Upload failed"));
         } finally { setUploading(false); }
     }
+
     return (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-testid="super-upload-modal">
-            <div className="bg-white hard-border hard-shadow-lg w-full max-w-lg p-6 rounded-2xl">
-                <div className="flex items-center justify-between">
+        <div className="fixed inset-0 bg-[#271811]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="super-upload-modal">
+            <div className="bg-[#FAF6F0] border border-[#271811]/15 shadow-2xl w-full max-w-lg p-6 rounded-3xl">
+                <div className="flex items-start justify-between">
                     <div>
-                        <div className="text-[10px] uppercase tracking-widest font-extrabold text-[#FC8019]">Upload 3D model</div>
-                        <div className="font-display text-3xl mt-1">{dish.name}</div>
-                        <div className="text-xs text-gray-600">{dish.tenant?.name}</div>
+                        <div className="text-[11px] uppercase tracking-[0.18em] font-bold text-[#9A4D2E]">Upload 3D model</div>
+                        <div className="font-editorial text-3xl mt-1 text-[#271811]">{dish.name}</div>
+                        <div className="text-xs text-[#6A584C]">{dish.tenant?.name}</div>
                     </div>
-                    <button onClick={onClose} className="text-sm font-bold" data-testid="super-upload-close">✕</button>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="w-8 h-8 rounded-full hover:bg-[#EAE0D0] grid place-items-center text-sm font-bold text-[#271811]"
+                        data-testid="super-upload-close"
+                    >
+                        ✕
+                    </button>
                 </div>
-                <label className="mt-6 block border-2 border-dashed border-black p-8 text-center cursor-pointer bg-[#FFF3E7] hover:bg-[#FFE9D0] transition-colors rounded-xl">
-                    <input type="file" accept=".glb,.usdz,model/gltf-binary,model/vnd.usdz+zip" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} data-testid="super-glb-input" />
-                    <Cube size={36} weight="bold" className="mx-auto" />
-                    <div className="font-display text-2xl mt-2">{file ? file.name : "Choose .glb or .usdz"}</div>
-                    <div className="text-xs text-gray-600 mt-1">{file ? `${(file.size / 1024 / 1024).toFixed(2)}MB` : "Max 25MB"}</div>
+
+                <label className="mt-6 block border border-dashed border-[#271811]/25 p-8 text-center cursor-pointer bg-[#EAE0D0]/65 hover:bg-[#EAE0D0] transition-colors rounded-2xl">
+                    <input
+                        type="file"
+                        accept=".glb,.usdz,model/gltf-binary,model/vnd.usdz+zip"
+                        className="hidden"
+                        onChange={(e) => setFile(e.target.files?.[0] || null)}
+                        data-testid="super-glb-input"
+                    />
+                    <Cube size={34} weight="regular" className="mx-auto text-[#9A4D2E]" />
+                    <div className="font-editorial text-2xl mt-2 text-[#271811]">{file ? file.name : "Choose .glb or .usdz"}</div>
+                    <div className="text-xs text-[#6A584C] mt-1">{file ? `${(file.size / 1024 / 1024).toFixed(2)}MB` : "Max 25MB"}</div>
                 </label>
+
                 <div className="mt-6 flex justify-end gap-3">
-                    <button onClick={onClose} className="ghost-btn px-4 py-3 text-sm rounded-xl">Cancel</button>
-                    <button onClick={submit} disabled={!file || uploading} className="brand-btn px-4 py-3 text-sm rounded-xl" data-testid="super-glb-submit">
+                    <button type="button" onClick={onClose} className="btn-outline-espresso px-4 py-2.5 text-xs">Cancel</button>
+                    <button
+                        type="button"
+                        onClick={submit}
+                        disabled={!file || uploading}
+                        className="btn-espresso px-5 py-2.5 text-xs"
+                        data-testid="super-glb-submit"
+                    >
                         {uploading ? "Uploading…" : "Publish → diner menu"}
                     </button>
                 </div>
@@ -264,33 +352,36 @@ function AIGenerateModal({ dish, onClose }) {
             es.close();
         };
 
-        return () => {
-            es.close();
-        };
+        return () => { es.close(); };
     }, [dish.id]);
 
     return (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-testid="super-generate-modal">
-            <div className="bg-white hard-border hard-shadow-lg w-full max-w-4xl flex flex-col rounded-2xl overflow-hidden h-[80vh]">
-                <div className="p-4 border-b-2 border-black flex justify-between items-center bg-[#F9F8F6]">
+        <div className="fixed inset-0 bg-[#271811]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="super-generate-modal">
+            <div className="bg-[#FAF6F0] border border-[#271811]/15 shadow-2xl w-full max-w-4xl flex flex-col rounded-3xl overflow-hidden h-[80vh]">
+                <div className="p-5 border-b border-[#271811]/10 flex justify-between items-center bg-[#F3ECE1]">
                     <div>
-                        <div className="text-[10px] uppercase tracking-widest font-extrabold text-[#FC8019]">Live AI Generation</div>
-                        <div className="font-display text-xl">{dish.name}</div>
+                        <div className="text-[11px] uppercase tracking-[0.18em] font-bold text-[#9A4D2E]">Live 3D Generation</div>
+                        <div className="font-editorial text-2xl text-[#271811]">{dish.name}</div>
                     </div>
-                    {done && <button onClick={onClose} className="brand-btn px-4 py-2 text-xs rounded-lg" data-testid="super-generate-close">Done & Refresh</button>}
-                    {!done && <button onClick={onClose} className="ghost-btn px-4 py-2 text-xs rounded-lg text-red-500">Run in background (Close)</button>}
+                    {done ? (
+                        <button type="button" onClick={onClose} className="btn-espresso px-5 py-2 text-xs" data-testid="super-generate-close">
+                            Done & Refresh
+                        </button>
+                    ) : (
+                        <button type="button" onClick={onClose} className="btn-outline-espresso px-4 py-2 text-xs text-[#99261B]">
+                            Run in background
+                        </button>
+                    )}
                 </div>
-                <div className="flex-1 bg-[#1E1E1E] p-4 overflow-y-auto font-mono text-[13px] text-green-400 whitespace-pre-wrap leading-relaxed">
+
+                <div className="flex-1 bg-[#140F0C] p-5 overflow-y-auto font-mono text-[13px] text-[#7BD89E] whitespace-pre-wrap leading-relaxed">
                     {logs.map((l, i) => {
                         let colorClass = "";
-                        if (l.includes("ERROR") || l.includes("AVOCADO FALLBACK")) colorClass = "text-red-400 font-bold";
-                        else if (l.includes("WARNING") || l.includes("REALITYSCAN DETECTED")) colorClass = "text-yellow-400 font-bold";
-                        
+                        if (l.includes("ERROR") || l.includes("CRITICAL")) colorClass = "text-[#F07167] font-bold";
+                        else if (l.includes("WARNING") || l.includes("DETECTED")) colorClass = "text-[#F2C166] font-bold";
                         return <div key={i} className={colorClass}>{l}</div>;
                     })}
-                    {!done && (
-                        <div className="mt-2 animate-pulse text-gray-500">_</div>
-                    )}
+                    {!done && <div className="mt-2 animate-pulse text-[#B8A89A]">_</div>}
                     <div ref={logsEndRef} />
                 </div>
             </div>

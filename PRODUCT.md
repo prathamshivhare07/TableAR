@@ -15,11 +15,11 @@ web
 
 ## Product Purpose
 
-Tabler.AR eliminates ordering anxiety and drives restaurant ticket size by replacing physical paper menus with instant, app-free browser QR ordering and photorealistic 1:1 WebAR 3D food visualizations projected directly onto the diner's table, connected in real-time to a live kitchen display system and merchant operations.
+Table.AR replaces paper menus with browser QR ordering and 1:1 WebAR 3D dish previews directly on the diner's table, routed in real time to a kitchen display board and merchant dashboard.
 
 ## Positioning
 
-App-free, browser-native 1:1 WebAR 3D food previews powered by Google `<model-viewer>` with lightweight (<15MB) compressed assets and an integrated video-to-3D pipeline—delivering immersive table previews without forcing app downloads or specialized hardware.
+App-free, browser-native 1:1 WebAR 3D food previews powered by Google `<model-viewer>` with compressed GLB/USDZ models under 15MB and a video-to-3D pipeline, without forcing app installs or custom hardware.
 
 ## Operating Context
 
@@ -38,9 +38,9 @@ App-free, browser-native 1:1 WebAR 3D food previews powered by Google `<model-vi
 
 ## Brand Commitments
 
-- **Product Name**: Tabler.AR
-- **Aesthetic Direction**: High-energy, food-forward warm palette anchored by hot orange (`#FC8019`), warm neutral surface tones (`#F9F8F6`), and a dedicated dark "command center" theme for the KDS (`#0A0A0A` / `#141414`).
-- **Design Evolution**: Preserve current foundational layout and structure while actively refining towards a sleeker, modern hospitality standard (elevated craftsmanship, refined typography with Anton display and Manrope body, crisp contrast, and tactile micro-interactions).
+- **Product Name**: Table.AR
+- **Aesthetic Direction**: Warm oat-cream (`#F3ECE1`), frosted linen (`#FAF6F0`), espresso ink (`#271811`), and terracotta (`#B56544` / `#9A4D2E`) across public, diner, auth, merchant, and super-admin pages, paired with a dark espresso Kitchen Display (`#140F0C`).
+- **Typography**: `Newsreader Variable` serif (`opsz` auto, upright & italic) for headlines and dish names, `Outfit Variable` for navigation and body text, and `JetBrains Mono` for tabular prices and kitchen timers.
 
 ## Evidence on Hand
 

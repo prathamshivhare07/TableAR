@@ -25,8 +25,11 @@ import uuid
 import shutil
 import argparse
 import logging
+import subprocess
 from pathlib import Path
 from typing import Optional, List, Dict
+
+GUI_LAUNCHED_FOR = set()
 
 import cv2
 import requests
@@ -212,41 +215,53 @@ def run_reality_capture(rc_exe: Path, frames_dir: Path, output_glb: Path) -> boo
 
     # If it is RealityScan Desktop GUI
     if "realityscan" in str(rc_exe).lower():
-        num_frames = len(list(frames_dir.glob("*.jpg")))
-        log.info("=" * 65)
-        log.info("🎯 REALITYSCAN DETECTED ON YOUR PC!")
-        log.info("All %d sharp frames from your video are ready in:", num_frames)
-        log.info("📁 %s", frames_dir)
-        log.info("-" * 65)
-        log.info("To create the real 3D dish model:")
-        log.info(" 1. In RealityScan, click 'New Project' -> 'Add Photos'.")
-        log.info(" 2. Select the photos inside the folder above.")
-        log.info(" 3. Click 'Process' -> 'Export Model' -> choose .glb format.")
-        log.info(" 4. Save the .glb into: %s", output_glb)
-        log.info("    (The script will automatically detect and upload it live!)")
-        log.info("=" * 65)
-        try:
-            # Automatically open the frames folder in Windows File Explorer
-            os.startfile(str(frames_dir))
-        except Exception:
-            pass
+        if frames_dir not in GUI_LAUNCHED_FOR:
+            num_frames = len(list(frames_dir.glob("*.jpg")))
+            log.info("=" * 65)
+            log.info("🎯 REALITYSCAN DETECTED ON YOUR PC!")
+            log.info("All %d sharp frames from your video are ready in:", num_frames)
+            log.info("📁 %s", frames_dir)
+            log.info("-" * 65)
+            log.info("To create the real 3D dish model:")
+            log.info(" 1. In RealityScan, click 'New Project' -> 'Add Photos'.")
+            log.info(" 2. Select the photos inside the folder above.")
+            log.info(" 3. Click 'Process' -> 'Export Model' -> choose .glb format.")
+            log.info(" 4. Save the .glb into: %s", output_glb)
+            log.info("    (The script will automatically detect and upload it live!)")
+            log.info("=" * 65)
+            try:
+                log.info("Launching RealityScan...")
+                os.startfile(str(rc_exe))
+                # Automatically open the frames folder in Windows File Explorer
+                os.startfile(str(frames_dir))
+                GUI_LAUNCHED_FOR.add(frames_dir)
+            except Exception as e:
+                log.error("Failed to launch RealityScan automatically: %s", e)
+        else:
+            log.warning("RealityScan detected! Still waiting for you to save: %s", output_glb.name)
         return False
 
     temp_obj = output_glb.with_suffix(".obj")
-    cmd = (
-        f'"{rc_exe}" -headless '
-        f'-addFolder "{frames_dir}" '
-        f'-align '
-        f'-setReconstructionRegionAuto '
-        f'-calculateHighModel '
-        f'-simplify 150000 '
-        f'-calculateTexture '
-        f'-exportModel "{temp_obj}" '
-        f'-quit'
-    )
-    log.info("Executing CLI: %s", cmd)
-    ret = os.system(cmd)
-    if ret == 0 and temp_obj.exists():
+    export_xml = output_glb.parent / "rc_export.xml"
+    if not export_xml.exists():
+        export_xml.write_text('<ModelExport exportBinary="1" exportInfoFile="0" exportVertices="1" exportVertexColors="0" exportNormals="1" exportTriangles="1" exportTexturing="1" meshColor="4294967295" textureAlpha="255" exportCoordinateSystemType="0" exportImages="1"><exportTransform><t>0 0 0</t><r>1 0 0 0 1 0 0 0 1</r><s>1 1 1</s></exportTransform></ModelExport>')
+
+    args = [
+        str(rc_exe),
+        "-headless",
+        "-addFolder", str(frames_dir),
+        "-align",
+        "-setReconstructionRegionAuto",
+        "-calculateHighModel",
+        "-simplify", "150000",
+        "-calculateTexture",
+        "-exportModel", str(temp_obj), str(export_xml),
+        "-quit"
+    ]
+    log.info("Executing CLI: %s", " ".join(args))
+    ret = subprocess.run(args)
+    log.info("RealityCapture exited with code %s", ret.returncode)
+    if ret.returncode == 0 and temp_obj.exists():
         shutil.move(temp_obj, output_glb)
         return True
     return False
@@ -258,11 +273,15 @@ def run_meshroom(meshroom_exe: Path, frames_dir: Path, output_glb: Path) -> bool
     output_dir = output_glb.parent / "meshroom_out"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    cmd = f'"{meshroom_exe}" --input "{frames_dir}" --output "{output_dir}"'
-    log.info("Executing: %s", cmd)
-    ret = os.system(cmd)
+    args = [
+        str(meshroom_exe),
+        "--input", str(frames_dir),
+        "--output", str(output_dir)
+    ]
+    log.info("Executing: %s", " ".join(args))
+    ret = subprocess.run(args)
     candidate = output_dir / "texturedMesh.obj"
-    if ret == 0 and candidate.exists():
+    if ret.returncode == 0 and candidate.exists():
         shutil.move(candidate, output_glb)
         return True
     return False
@@ -314,27 +333,35 @@ def process_dish(client: SuperAdminClient, dish: dict, engine_choice: str = "aut
     client.mark_processing(dish_id)
 
     # 1. Download video
-    log.info("Downloading video from: %s", video_url)
-    try:
-        r = requests.get(video_url, stream=True, timeout=60)
-        if r.status_code != 200:
-            log.error("Failed to download video: HTTP %d", r.status_code)
+    if video_path.exists() and video_path.stat().st_size > 0:
+        log.info("Video already downloaded (%.2f MB), skipping...", video_path.stat().st_size / (1024 * 1024))
+    else:
+        log.info("Downloading video from: %s", video_url)
+        try:
+            r = requests.get(video_url, stream=True, timeout=60)
+            if r.status_code != 200:
+                log.error("Failed to download video: HTTP %d", r.status_code)
+                return False
+            with open(video_path, "wb") as f:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
+            log.info("Video saved (%.2f MB)", video_path.stat().st_size / (1024 * 1024))
+        except Exception as e:
+            log.error("Video download error: %s", e)
             return False
-        with open(video_path, "wb") as f:
-            for chunk in r.iter_content(chunk_size=1024 * 1024):
-                if chunk:
-                    f.write(chunk)
-        log.info("Video saved (%.2f MB)", video_path.stat().st_size / (1024 * 1024))
-    except Exception as e:
-        log.error("Video download error: %s", e)
-        return False
 
     # 2. Extract sharp keyframes
-    try:
-        frames = extract_sharp_frames(video_path, frames_dir, target_count=200)
-    except Exception as e:
-        log.error("Frame extraction error: %s", e)
-        return False
+    existing_frames = list(frames_dir.glob("*.jpg"))
+    if frames_dir.exists() and len(existing_frames) > 10:
+        log.info("Frames already extracted (%d images found), skipping...", len(existing_frames))
+        frames = existing_frames
+    else:
+        try:
+            frames = extract_sharp_frames(video_path, frames_dir, target_count=200)
+        except Exception as e:
+            log.error("Frame extraction error: %s", e)
+            return False
 
     # 3. Photogrammetry Reconstruction
     rc_exe = find_executable(RC_PATHS)
@@ -353,12 +380,12 @@ def process_dish(client: SuperAdminClient, dish: dict, engine_choice: str = "aut
             log.warning("As soon as it is saved there, this script will upload it automatically.")
             return False
         log.error("=" * 65)
-        log.error("🚨 AVOCADO FALLBACK TRIGGERED 🚨")
+        log.error("🚨 CRITICAL ERROR: NO 3D ENGINE FOUND 🚨")
         log.error("RealityCapture or Meshroom was not found, or it failed to run.")
-        log.error("The system is now downloading a placeholder Avocado model.")
+        log.error("Avocado fallback is disabled. Process terminating.")
         log.error("To fix this, make sure RealityScan is installed, or export the model yourself.")
         log.error("=" * 65)
-        build_photogrammetric_glb(frames, output_glb, dish_name)
+        return False
 
     # 4. Upload .glb to Table.AR Super Admin
     if output_glb.exists() and output_glb.stat().st_size > 0:

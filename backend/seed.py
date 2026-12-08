@@ -23,7 +23,7 @@ def _env_str(name: str, default: str | None = None) -> str | None:
 
 # 3D model pool — used by the stub video->3D pipeline to assign a realistic sample.
 SAMPLE_GLBS = {
-    "burger": "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+    "burger": "/models/hamburger-3d-model.glb",
     "pizza": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/BoxTextured/glTF-Binary/BoxTextured.glb",
     "sushi": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Avocado/glTF-Binary/Avocado.glb",
     "drink": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/WaterBottle/glTF-Binary/WaterBottle.glb",

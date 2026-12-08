@@ -9,11 +9,11 @@ import heroCeramicImg from "../assets/studio/hero-ceramic-plate.jpg";
 
 export const HERO_MODELS = [
     {
-        id: "avocado",
-        name: "Avocado Tartare",
-        category: "Signature Brunch",
+        id: "burger",
+        name: "Truffle Smash Burger",
+        category: "Signature Burger · 1:1",
         price: "₹450",
-        url: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Avocado/glTF-Binary/Avocado.glb",
+        url: "/models/hamburger-3d-model.glb",
     },
     {
         id: "barramundi",

@@ -1,9 +1,6 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-    ArrowRight, ArrowUpRight, ChatCircleDots, Cube, ForkKnife,
-    Storefront, Television, X
-} from "@phosphor-icons/react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowRight, WhatsappLogo, X } from "@phosphor-icons/react";
+import { getWhatsAppUrl, WHATSAPP_QUICK_QUERIES } from "../../lib/whatsapp";
 
 /**
  * Primary deep-espresso pill button.
@@ -87,74 +84,105 @@ export function SparkleOrbit({ className = "" }) {
 }
 
 /**
- * Corner quick navigation button to jump between diner, kitchen, and merchant views.
+ * Bottom-right WhatsApp Quick-Query widget with pulsing online indicator and editorial popover.
  */
 export function FloatingDemoBubble() {
     const [open, setOpen] = useState(false);
-    const nav = useNavigate();
+    const containerRef = useRef(null);
 
-    const links = [
-        { label: "Diner AR Menu", sub: "Try Spice Route on Table T01", to: "/m/spice-route?table=T01", icon: Cube },
-        { label: "Kitchen Display (KDS)", sub: "Live kitchen ticket board", to: "/kds", icon: Television },
-        { label: "Merchant Dashboard", sub: "Menus, QR codes, and orders", to: "/dashboard", icon: Storefront },
-        { label: "Start Free Account", sub: "Set up your restaurant", to: "/register", icon: ForkKnife },
-    ];
+    useEffect(() => {
+        if (!open) return;
+
+        function handleOutside(e) {
+            if (containerRef.current && !containerRef.current.contains(e.target)) {
+                setOpen(false);
+            }
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === "Escape") {
+                setOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleOutside);
+        document.addEventListener("touchstart", handleOutside);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("mousedown", handleOutside);
+            document.removeEventListener("touchstart", handleOutside);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [open]);
 
     return (
-        <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
+        <div
+            ref={containerRef}
+            className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-3"
+        >
             {open && (
                 <div
-                    className="w-72 rounded-2xl bg-[#FAF6F0]/95 backdrop-blur-xl border border-[#271811]/12 p-3 shadow-[0_20px_50px_-14px_rgba(39,24,17,0.28)] fade-in"
                     role="dialog"
-                    aria-label="Quick Surface Launcher"
+                    aria-label="Table.AR Quick Chat"
+                    data-testid="whatsapp-quick-popover"
+                    className="w-[calc(100vw-2.5rem)] max-w-[336px] rounded-2xl bg-[#F7F3EC] border border-[#271811]/12 p-3.5 shadow-[0_24px_56px_-16px_rgba(39,24,17,0.28)] z-50 fade-in"
                 >
-                    <div className="flex items-center justify-between px-2 py-1.5 border-b border-[#271811]/10 mb-2">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6A584C]">
-                            Open demo view
-                        </span>
+                    <div className="flex items-start justify-between gap-3 px-1.5 pb-2.5 border-b border-[#271811]/10 mb-2">
+                        <div>
+                            <div className="font-editorial text-lg font-semibold text-[#271811] leading-tight">
+                                Table.AR Quick Chat
+                            </div>
+                            <p className="mt-0.5 text-[11px] font-medium text-[#6A584C] leading-snug">
+                                Typically replies in under 5 mins on WhatsApp
+                            </p>
+                        </div>
                         <button
                             type="button"
                             onClick={() => setOpen(false)}
-                            className="w-6 h-6 rounded-full hover:bg-[#EAE0D0] grid place-items-center text-[#271811]"
-                            aria-label="Close launcher"
+                            className="w-7 h-7 rounded-full hover:bg-[#EAE0D0] grid place-items-center text-[#271811] shrink-0 transition-colors"
+                            aria-label="Close quick chat"
+                            data-testid="whatsapp-popover-close"
                         >
-                            <X size={13} weight="bold" />
+                            <X size={14} weight="bold" />
                         </button>
                     </div>
+
                     <div className="space-y-1">
-                        {links.map((item) => {
-                            const Icon = item.icon;
-                            return (
-                                <button
-                                    key={item.to}
-                                    type="button"
-                                    onClick={() => {
-                                        setOpen(false);
-                                        nav(item.to);
-                                    }}
-                                    className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left hover:bg-[#EAE0D0]/75 transition-colors group"
-                                >
-                                    <span className="w-8 h-8 rounded-full bg-[#271811] text-[#FAF6F0] grid place-items-center shrink-0">
-                                        <Icon size={15} weight="bold" />
-                                    </span>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block text-xs font-bold text-[#271811] truncate">{item.label}</span>
-                                        <span className="block text-[11px] text-[#6A584C] truncate">{item.sub}</span>
-                                    </span>
-                                    <ArrowUpRight size={14} className="text-[#B56544] opacity-70 group-hover:opacity-100 shrink-0" />
-                                </button>
-                            );
-                        })}
+                        {WHATSAPP_QUICK_QUERIES.map((item, idx) => (
+                            <a
+                                key={item.label}
+                                href={getWhatsAppUrl(item.message)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setOpen(false)}
+                                data-testid={`whatsapp-quick-row-${idx}`}
+                                className="w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#271811] hover:bg-[#EAE0D0]/75 hover:text-[#9A4D2E] border border-transparent hover:border-[#271811]/10 transition-colors group"
+                            >
+                                <span className="leading-snug">{item.label}</span>
+                                <ArrowRight
+                                    size={14}
+                                    weight="bold"
+                                    className="text-[#9A4D2E] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                                />
+                            </a>
+                        ))}
                     </div>
                 </div>
             )}
+
             <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
-                aria-label="Open Table.AR quick links"
-                className="w-12 h-12 rounded-full bg-[#271811] text-[#FAF6F0] border border-[#FAF6F0]/15 shadow-[0_12px_28px_-6px_rgba(39,24,17,0.38)] grid place-items-center hover:bg-[#3A251B] active:scale-95 transition-[transform,background-color] duration-150"
+                aria-label="Open Table.AR WhatsApp Quick Chat"
+                aria-expanded={open}
+                data-testid="whatsapp-widget-toggle"
+                className="relative w-12 h-12 rounded-full bg-[#1C1917] text-white border border-[#FAF6F0]/15 shadow-[0_12px_28px_-6px_rgba(28,25,23,0.42)] grid place-items-center hover:bg-[#2B2623] active:scale-95 transition-[transform,background-color] duration-150"
             >
-                {open ? <X size={19} weight="bold" /> : <ChatCircleDots size={21} weight="fill" />}
+                <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3" aria-hidden="true">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 ring-2 ring-[#FAF6F0]" />
+                </span>
+                {open ? <X size={19} weight="bold" /> : <WhatsappLogo size={23} weight="fill" />}
             </button>
         </div>
     );

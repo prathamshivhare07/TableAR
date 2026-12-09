@@ -10,9 +10,9 @@ import BrandWordmark from "../components/editorial/BrandWordmark";
 
 function StatBox({ label, value }) {
     return (
-        <div className="editorial-card bg-[#FAF6F0] p-5">
+        <div className="editorial-card bg-[#FAF6F0] p-4 sm:p-5">
             <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-[#6A584C]">{label}</div>
-            <div className="font-editorial text-4xl mt-1.5 text-[#271811] tabular-nums">{value ?? "—"}</div>
+            <div className="font-editorial text-2xl sm:text-4xl mt-1.5 text-[#271811] tabular-nums truncate">{value ?? "—"}</div>
         </div>
     );
 }
@@ -49,7 +49,7 @@ export default function SuperAdminPage() {
     return (
         <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#F3ECE1] text-[#271811]" data-testid="superadmin-page">
             <header className="border-b border-[#FAF6F0]/12 bg-[#271811] text-[#FAF6F0] sticky top-0 z-30">
-                <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
+                <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-6">
                         <Link to="/" className="inline-flex items-center">
                             <BrandWordmark theme="dark" suffix="SUPER" />
@@ -75,11 +75,11 @@ export default function SuperAdminPage() {
                             ))}
                         </nav>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3">
                         <button
                             type="button"
                             onClick={reload}
-                            className="w-8 h-8 rounded-full hover:bg-[#FAF6F0]/10 grid place-items-center text-[#F3ECE1]/80 hover:text-[#FAF6F0] transition-colors"
+                            className="w-9 h-9 sm:w-8 sm:h-8 rounded-full hover:bg-[#FAF6F0]/10 grid place-items-center text-[#F3ECE1]/80 hover:text-[#FAF6F0] transition-colors"
                             data-testid="super-refresh"
                             aria-label="Refresh queue"
                         >
@@ -89,7 +89,7 @@ export default function SuperAdminPage() {
                         <button
                             type="button"
                             onClick={() => { logout(); nav("/"); }}
-                            className="w-8 h-8 rounded-full hover:bg-[#FAF6F0]/10 grid place-items-center text-[#F3ECE1]/70 hover:text-[#FAF6F0] transition-colors"
+                            className="w-9 h-9 sm:w-8 sm:h-8 rounded-full hover:bg-[#FAF6F0]/10 grid place-items-center text-[#F3ECE1]/70 hover:text-[#FAF6F0] transition-colors"
                             data-testid="super-logout"
                             aria-label="Log out"
                         >
@@ -97,10 +97,32 @@ export default function SuperAdminPage() {
                         </button>
                     </div>
                 </div>
+
+                {/* Mobile Tab Bar (< md) */}
+                <div className="md:hidden px-4 pb-3 flex gap-2">
+                    {[
+                        { k: "queue", t: "3D Queue" },
+                        { k: "tenants", t: "Tenants" },
+                    ].map(({ k, t }) => (
+                        <button
+                            key={k}
+                            type="button"
+                            onClick={() => setTab(k)}
+                            className={`flex-1 min-h-[38px] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] rounded-full transition-colors ${
+                                tab === k
+                                    ? "bg-[#B56544] text-[#FAF6F0]"
+                                    : "bg-[#FAF6F0]/10 text-[#F3ECE1]/80"
+                            }`}
+                            data-testid={`super-mobile-tab-${k}`}
+                        >
+                            {t}
+                        </button>
+                    ))}
+                </div>
             </header>
 
-            <div className="max-w-[1380px] mx-auto p-5 sm:p-6 md:p-10">
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
+            <div className="max-w-[1380px] mx-auto p-4 sm:p-6 md:p-10">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-8 sm:mb-10 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
                     <StatBox label="Tenants" value={stats?.tenants} />
                     <StatBox label="Total dishes" value={stats?.dishes} />
                     <StatBox label="Orders" value={stats?.orders} />
@@ -196,7 +218,41 @@ export default function SuperAdminPage() {
                             <h1 className="font-editorial text-4xl sm:text-5xl text-[#271811] mt-1">Tenants</h1>
                         </div>
 
-                        <div className="editorial-card bg-[#FAF6F0] overflow-x-auto">
+                        {/* Mobile Tenant Cards (< md) */}
+                        <div className="md:hidden space-y-3">
+                            {tenants.map((t) => (
+                                <div key={t.id} className="editorial-card bg-[#FAF6F0] p-4 space-y-2.5">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <div className="font-editorial text-xl text-[#271811] truncate">{t.name}</div>
+                                            <div className="font-mono text-xs text-[#6A584C] truncate">{t.slug}</div>
+                                        </div>
+                                        <span className="editorial-tag shrink-0">{t.plan}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between pt-2 border-t border-[#271811]/10 text-xs">
+                                        <span className="font-mono text-[#6A584C]">
+                                            {t.dish_count} dishes · {t.order_count} orders
+                                        </span>
+                                        <a
+                                            href={`/m/${t.slug}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="text-[#9A4D2E] font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1"
+                                        >
+                                            Open <ArrowUpRight size={12} />
+                                        </a>
+                                    </div>
+                                </div>
+                            ))}
+                            {tenants.length === 0 && (
+                                <div className="editorial-card bg-[#FAF6F0] p-8 text-center text-sm text-[#6A584C]">
+                                    No tenants yet.
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Desktop Tenant Table (md+) */}
+                        <div className="hidden md:block editorial-card bg-[#FAF6F0] overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead className="bg-[#271811] text-[#FAF6F0] text-[10px] uppercase tracking-[0.18em]">
                                     <tr>

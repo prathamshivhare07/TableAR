@@ -37,6 +37,7 @@ export default function KDSPage() {
     const [orders, setOrders] = useState([]);
     const [connected, setConnected] = useState(false);
     const [soundEnabled, setSoundEnabled] = useState(true);
+    const [activeMobileCol, setActiveMobileCol] = useState("new");
     const wsRef = useRef(null);
     const [now, setNow] = useState(Date.now());
 
@@ -133,66 +134,100 @@ export default function KDSPage() {
 
     return (
         <div
-            className="min-h-screen bg-[#140F0C] text-[#F5EFE6] flex flex-col selection:bg-[#D29876] selection:text-[#140F0C]"
+            className="min-h-[100dvh] w-full max-w-full overflow-x-clip bg-[#140F0C] text-[#F5EFE6] flex flex-col selection:bg-[#D29876] selection:text-[#140F0C]"
             data-testid="kds-page"
         >
             {/* Dark Espresso Kitchen Command Header */}
-            <header className="border-b border-[#F5EFE6]/10 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 bg-[#1B1410]/90 backdrop-blur-md">
-                <div className="flex items-center gap-3.5">
-                    <button
-                        type="button"
-                        onClick={() => nav("/dashboard")}
-                        className="w-10 h-10 rounded-full bg-[#241B17] hover:bg-[#322620] border border-[#F5EFE6]/15 grid place-items-center transition-colors active:scale-95"
-                        data-testid="kds-back-btn"
-                        aria-label="Back to dashboard"
-                    >
-                        <ArrowLeft size={17} weight="bold" />
-                    </button>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-[10px] uppercase tracking-[0.18em] text-[#D29876] font-bold">
-                                Kitchen Display System
-                            </span>
-                            <span className="text-[10px] px-2.5 py-0.5 bg-[#241B17] text-[#F5EFE6]/85 rounded-full font-mono font-bold border border-[#F5EFE6]/12">
-                                {activeTicketsCount} Active
+            <header className="border-b border-[#F5EFE6]/10 px-4 sm:px-6 py-3 sm:py-3.5 sticky top-0 z-30 bg-[#1B1410]/95 backdrop-blur-md">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => nav("/dashboard")}
+                            className="w-10 h-10 rounded-full bg-[#241B17] hover:bg-[#322620] border border-[#F5EFE6]/15 grid place-items-center transition-colors active:scale-95 shrink-0"
+                            data-testid="kds-back-btn"
+                            aria-label="Back to dashboard"
+                        >
+                            <ArrowLeft size={17} weight="bold" />
+                        </button>
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] uppercase tracking-[0.18em] text-[#D29876] font-bold truncate">
+                                    Kitchen Display
+                                </span>
+                                <span className="text-[10px] px-2 py-0.5 bg-[#241B17] text-[#F5EFE6]/85 rounded-full font-mono font-bold border border-[#F5EFE6]/12 shrink-0">
+                                    {activeTicketsCount} Active
+                                </span>
+                            </div>
+                            <h1 className="font-editorial text-xl sm:text-3xl text-[#FAF6F0] truncate">Live Line Board</h1>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 sm:gap-5 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSoundEnabled(!soundEnabled);
+                                toast(soundEnabled ? "Chime muted" : "Chime active");
+                            }}
+                            className={`min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] flex items-center gap-1.5 border transition-colors ${
+                                soundEnabled
+                                    ? "bg-[#241B17] text-[#FAF6F0] border-[#F5EFE6]/18 hover:bg-[#322620]"
+                                    : "bg-[#D9534F]/15 text-[#F07167] border-[#D9534F]/35"
+                            }`}
+                            title={soundEnabled ? "Mute audio alerts" : "Unmute audio alerts"}
+                        >
+                            {soundEnabled ? <SpeakerHigh size={15} weight="bold" /> : <SpeakerSlash size={15} weight="bold" />}
+                            <span className="hidden sm:inline">{soundEnabled ? "Sound ON" : "Muted"}</span>
+                        </button>
+
+                        <div className="text-xs uppercase tracking-[0.14em] font-bold flex items-center gap-2">
+                            <span
+                                className={`w-2.5 h-2.5 rounded-full ${
+                                    connected ? "bg-[#47A76A] shadow-[0_0_8px_#47A76A] animate-pulse" : "bg-[#D9534F]"
+                                }`}
+                            />
+                            <span className="text-[#F5EFE6]/85 hidden sm:inline">
+                                {connected ? "Connected" : "Reconnecting…"}
                             </span>
                         </div>
-                        <h1 className="font-editorial text-2xl sm:text-3xl text-[#FAF6F0]">Live Line Board</h1>
+
+                        <div className="text-xs font-mono font-bold text-[#B8A89A] tabular-nums hidden sm:block bg-[#140F0C] px-3 py-1.5 rounded-full border border-[#F5EFE6]/10">
+                            {new Date(now).toLocaleTimeString()}
+                        </div>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3 sm:gap-5">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSoundEnabled(!soundEnabled);
-                            toast(soundEnabled ? "Chime muted" : "Chime active");
-                        }}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] flex items-center gap-1.5 border transition-colors ${
-                            soundEnabled
-                                ? "bg-[#241B17] text-[#FAF6F0] border-[#F5EFE6]/18 hover:bg-[#322620]"
-                                : "bg-[#D9534F]/15 text-[#F07167] border-[#D9534F]/35"
-                        }`}
-                        title={soundEnabled ? "Mute audio alerts" : "Unmute audio alerts"}
-                    >
-                        {soundEnabled ? <SpeakerHigh size={15} weight="bold" /> : <SpeakerSlash size={15} weight="bold" />}
-                        <span className="hidden sm:inline">{soundEnabled ? "Sound ON" : "Muted"}</span>
-                    </button>
-
-                    <div className="text-xs uppercase tracking-[0.14em] font-bold flex items-center gap-2">
-                        <span
-                            className={`w-2.5 h-2.5 rounded-full ${
-                                connected ? "bg-[#47A76A] shadow-[0_0_8px_#47A76A] animate-pulse" : "bg-[#D9534F]"
-                            }`}
-                        />
-                        <span className="text-[#F5EFE6]/85 hidden sm:inline">
-                            {connected ? "Connected" : "Reconnecting…"}
-                        </span>
-                    </div>
-
-                    <div className="text-xs font-mono font-bold text-[#B8A89A] tabular-nums hidden sm:block bg-[#140F0C] px-3 py-1.5 rounded-full border border-[#F5EFE6]/10">
-                        {new Date(now).toLocaleTimeString()}
-                    </div>
+                {/* Mobile Stage Switcher (< lg) */}
+                <div className="lg:hidden mt-3 grid grid-cols-3 gap-2" data-testid="kds-mobile-tabs">
+                    {COLUMNS.map((col) => {
+                        const count = (byStatus[col.key] || []).length;
+                        const active = activeMobileCol === col.key;
+                        return (
+                            <button
+                                key={col.key}
+                                type="button"
+                                onClick={() => setActiveMobileCol(col.key)}
+                                className={`min-h-[40px] px-2 py-1.5 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5 border transition-colors ${
+                                    active
+                                        ? "bg-[#FAF6F0] text-[#140F0C] border-[#FAF6F0]"
+                                        : "bg-[#241B17] text-[#F5EFE6]/80 border-[#F5EFE6]/12"
+                                }`}
+                                data-testid={`kds-mobile-tab-${col.key}`}
+                            >
+                                <span className="truncate">{col.key === "ready" ? "Ready" : col.label}</span>
+                                <span
+                                    className="px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums"
+                                    style={{
+                                        backgroundColor: active ? "#271811" : "rgba(245,239,230,0.1)",
+                                        color: active ? "#FAF6F0" : col.color,
+                                    }}
+                                >
+                                    {count}
+                                </span>
+                            </button>
+                        );
+                    })}
                 </div>
             </header>
 
@@ -201,10 +236,11 @@ export default function KDSPage() {
                 {COLUMNS.map((col) => {
                     const tickets = byStatus[col.key] || [];
                     const Icon = col.icon;
+                    const visibleOnMobile = activeMobileCol === col.key;
                     return (
                         <div
                             key={col.key}
-                            className="flex flex-col min-h-0 bg-[#1C1512] rounded-3xl border border-[#F5EFE6]/10 p-4"
+                            className={`${visibleOnMobile ? "flex" : "hidden lg:flex"} flex-col min-h-0 bg-[#1C1512] rounded-3xl border border-[#F5EFE6]/10 p-4`}
                             data-testid={`kds-col-${col.key}`}
                         >
                             <div className="px-2 py-2 flex items-center justify-between mb-3 border-b border-[#F5EFE6]/10">

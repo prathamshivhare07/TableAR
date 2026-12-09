@@ -12,9 +12,9 @@ import BrandWordmark from "../components/editorial/BrandWordmark";
 
 function StatBox({ label, value, sub }) {
     return (
-        <div className="editorial-card bg-[#FAF6F0] p-5">
+        <div className="editorial-card bg-[#FAF6F0] p-4 sm:p-5">
             <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-[#6A584C]">{label}</div>
-            <div className="font-editorial text-4xl mt-1.5 text-[#271811] tabular-nums">{value}</div>
+            <div className="font-editorial text-2xl sm:text-4xl mt-1.5 text-[#271811] tabular-nums truncate">{value}</div>
             {sub && <div className="text-xs text-[#6A584C] font-medium mt-1">{sub}</div>}
         </div>
     );
@@ -169,45 +169,58 @@ export default function DashboardPage() {
 
             {/* Main Content */}
             <main className="flex-1 min-w-0">
-                <div className="border-b border-[#271811]/10 bg-[#FAF6F0]/90 backdrop-blur-md sticky top-0 z-30">
-                    <div className="px-4 sm:px-8 py-4 flex items-center justify-between gap-4 flex-wrap">
-                        <div>
+                <div className="border-b border-[#271811]/10 bg-[#FAF6F0]/95 backdrop-blur-md sticky top-0 z-30">
+                    <div className="px-4 sm:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
                             <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-[#6A584C]">Restaurant</div>
-                            <div className="font-editorial text-2xl sm:text-3xl leading-none text-[#271811] mt-0.5">
+                            <div className="font-editorial text-xl sm:text-3xl leading-tight text-[#271811] mt-0.5 truncate">
                                 {tenant?.name || "…"}
                             </div>
                         </div>
-                        <div className="flex items-center gap-2.5 flex-wrap">
+                        <div className="flex items-center gap-2 shrink-0">
                             {tenant && (
                                 <button
                                     type="button"
                                     onClick={() => copy(menuUrl)}
-                                    className="btn-outline-espresso px-3.5 py-2 text-xs inline-flex items-center gap-2"
+                                    className="btn-outline-espresso min-h-[38px] px-3 sm:px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5"
                                     data-testid="copy-menu-url-btn"
                                 >
-                                    <Copy size={13} /> {menuUrl.replace(/^https?:\/\//, "")}
+                                    <Copy size={13} />
+                                    <span className="sm:hidden">Copy URL</span>
+                                    <span className="hidden sm:inline">{menuUrl.replace(/^https?:\/\//, "")}</span>
                                 </button>
                             )}
                             <a
                                 href={menuUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="btn-espresso px-4 py-2 text-xs inline-flex items-center gap-1.5"
+                                className="btn-espresso min-h-[38px] px-3.5 sm:px-4 py-1.5 text-xs inline-flex items-center gap-1.5"
                                 data-testid="open-menu-btn"
                             >
-                                Open diner menu <ArrowUpRight size={13} weight="bold" />
+                                <span className="sm:hidden">Menu</span>
+                                <span className="hidden sm:inline">Open diner menu</span>
+                                <ArrowUpRight size={13} weight="bold" />
                             </a>
+                            <button
+                                type="button"
+                                onClick={() => { logout(); nav("/"); }}
+                                className="md:hidden w-9 h-9 rounded-full border border-[#271811]/15 bg-[#F3ECE1] grid place-items-center text-[#271811] hover:text-[#9A4D2E] transition-colors"
+                                aria-label="Log out"
+                                data-testid="mobile-logout-btn"
+                            >
+                                <SignOut size={15} />
+                            </button>
                         </div>
                     </div>
 
                     {/* Mobile Navigation Strip */}
-                    <div className="md:hidden px-4 pb-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+                    <div className="md:hidden px-4 pb-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                         {NAV_TABS.map(({ k, t }) => (
                             <button
                                 key={k}
                                 type="button"
                                 onClick={() => setTab(k)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
+                                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
                                     tab === k ? "bg-[#271811] text-[#FAF6F0]" : "bg-[#EAE0D0] text-[#271811]"
                                 }`}
                             >
@@ -217,7 +230,7 @@ export default function DashboardPage() {
                         <button
                             type="button"
                             onClick={() => nav("/kds")}
-                            className="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-[#9A4D2E] text-[#FAF6F0]"
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-[#9A4D2E] text-[#FAF6F0]"
                         >
                             KDS →
                         </button>
@@ -255,7 +268,7 @@ function OverviewTab({ analytics, orders, dishes }) {
                 <h1 className="font-editorial text-4xl sm:text-5xl text-[#271811] mt-1">Dashboard</h1>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <StatBox
                     label="Revenue today"
                     value={analytics ? `₹${analytics.revenue_today.toFixed(2)}` : "—"}
@@ -278,11 +291,11 @@ function OverviewTab({ analytics, orders, dishes }) {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 editorial-card bg-[#FAF6F0] p-6">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="font-editorial text-3xl text-[#271811]">Recent orders</div>
-                        <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-[#6A584C]">
-                            Live · refreshing 8s
+                <div className="lg:col-span-2 editorial-card bg-[#FAF6F0] p-4 sm:p-6">
+                    <div className="flex items-center justify-between mb-4 gap-2">
+                        <div className="font-editorial text-2xl sm:text-3xl text-[#271811]">Recent orders</div>
+                        <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] font-bold text-[#6A584C] whitespace-nowrap">
+                            Live · 8s
                         </div>
                     </div>
                     {recent.length === 0 && (
@@ -290,18 +303,18 @@ function OverviewTab({ analytics, orders, dishes }) {
                     )}
                     <div className="divide-y divide-[#271811]/10">
                         {recent.map((o) => (
-                            <div key={o.id} className="flex items-center justify-between py-3.5 gap-3">
-                                <div>
-                                    <div className="font-editorial text-xl text-[#271811]">
+                            <div key={o.id} className="flex items-center justify-between py-3 gap-2">
+                                <div className="min-w-0">
+                                    <div className="font-editorial text-lg sm:text-xl text-[#271811] truncate">
                                         <span className="font-mono">{o.order_no}</span> · {o.table_code || "Takeaway"}
                                     </div>
-                                    <div className="text-xs text-[#6A584C] mt-0.5">
+                                    <div className="text-xs text-[#6A584C] mt-0.5 truncate">
                                         {o.items.length} items · {new Date(o.created_at).toLocaleTimeString()}
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2 shrink-0">
                                     <span className="editorial-tag">{o.status}</span>
-                                    <span className="font-mono text-base font-bold text-[#271811] tabular-nums">
+                                    <span className="font-mono text-sm sm:text-base font-bold text-[#271811] tabular-nums">
                                         ₹{o.total.toFixed(2)}
                                     </span>
                                 </div>
@@ -454,7 +467,7 @@ function MenuTab({ dishes, categories, onChanged }) {
                                     <button
                                         type="button"
                                         onClick={() => setEditing(d)}
-                                        className="btn-outline-espresso px-3 py-1.5 text-[11px] inline-flex items-center gap-1.5"
+                                        className="btn-outline-espresso min-h-[38px] px-3 py-1.5 text-[11px] inline-flex items-center gap-1.5"
                                         data-testid={`upload-video-btn-${d.id}`}
                                     >
                                         <VideoCamera size={13} weight="bold" />
@@ -463,7 +476,7 @@ function MenuTab({ dishes, categories, onChanged }) {
                                     <button
                                         type="button"
                                         onClick={() => toggleAvail(d)}
-                                        className="btn-outline-espresso px-3 py-1.5 text-[11px]"
+                                        className="btn-outline-espresso min-h-[38px] px-3 py-1.5 text-[11px]"
                                         data-testid={`toggle-avail-${d.id}`}
                                     >
                                         {d.is_available ? "Hide" : "Show"}
@@ -471,7 +484,7 @@ function MenuTab({ dishes, categories, onChanged }) {
                                     <button
                                         type="button"
                                         onClick={() => delDish(d)}
-                                        className="px-3 py-1.5 rounded-full border border-[#B83B2E]/25 text-[#99261B] hover:bg-[#F9E4E1] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                                        className="min-h-[38px] px-3 py-1.5 rounded-full border border-[#B83B2E]/25 text-[#99261B] hover:bg-[#F9E4E1] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
                                         data-testid={`delete-dish-${d.id}`}
                                     >
                                         <Trash size={13} /> Delete
@@ -744,7 +757,7 @@ function NewDishModal({ categories, onClose, onDone, onManageCategories }) {
 
     return (
         <div className="fixed inset-0 bg-[#271811]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="new-dish-modal">
-            <div className="bg-[#FAF6F0] border border-[#271811]/15 shadow-2xl w-full max-w-lg p-6 rounded-3xl">
+            <div className="bg-[#FAF6F0] border border-[#271811]/15 shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 sm:p-6 rounded-3xl">
                 <div className="flex items-center justify-between">
                     <div className="font-editorial text-3xl text-[#271811]">New dish</div>
                     <button
@@ -775,8 +788,8 @@ function NewDishModal({ categories, onClose, onDone, onManageCategories }) {
                     </div>
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 gap-4 mt-4">
-                            <label className="col-span-2 block">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                            <label className="sm:col-span-2 block">
                                 <span className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#6A584C]">Name</span>
                                 <input
                                     value={f.name}
@@ -809,7 +822,7 @@ function NewDishModal({ categories, onClose, onDone, onManageCategories }) {
                                     data-testid="new-dish-price"
                                 />
                             </label>
-                            <label className="col-span-2 block">
+                            <label className="sm:col-span-2 block">
                                 <span className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#6A584C]">Image URL</span>
                                 <input
                                     value={f.image_url}
@@ -818,7 +831,7 @@ function NewDishModal({ categories, onClose, onDone, onManageCategories }) {
                                     data-testid="new-dish-image"
                                 />
                             </label>
-                            <label className="col-span-2 block">
+                            <label className="sm:col-span-2 block">
                                 <span className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#6A584C]">Description</span>
                                 <textarea
                                     value={f.description}
@@ -910,7 +923,7 @@ function TablesTab({ tables, tenant, onChanged }) {
                 </button>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 stagger">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 stagger">
                 {tables.map((t) => {
                     const url = `${baseUrl}?table=${t.code}`;
                     const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(url)}&size=280x280&margin=8&color=271811&bgcolor=FAF6F0`;
@@ -985,7 +998,52 @@ function OrdersTab({ orders, onChanged }) {
                 </button>
             </div>
 
-            <div className="editorial-card bg-[#FAF6F0] overflow-x-auto">
+            {/* Mobile Order Cards (< md) */}
+            <div className="md:hidden space-y-3" data-testid="orders-mobile-cards">
+                {orders.map((o) => (
+                    <div
+                        key={o.id}
+                        className="editorial-card bg-[#FAF6F0] p-4 space-y-3"
+                        data-testid={`order-card-mobile-${o.order_no}`}
+                    >
+                        <div className="flex items-start justify-between gap-2">
+                            <div>
+                                <div className="font-mono text-base font-bold text-[#271811]">{o.order_no}</div>
+                                <div className="text-xs text-[#6A584C] font-semibold mt-0.5">
+                                    {o.table_code || "Takeaway"} · {o.items.reduce((a, i) => a + i.qty, 0)} items
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <div className="font-mono text-base font-bold text-[#9A4D2E] tabular-nums">
+                                    ₹{o.total.toFixed(2)}
+                                </div>
+                                <span className="editorial-tag mt-1 inline-flex">{o.status}</span>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#271811]/10">
+                            {["preparing", "ready", "served", "cancelled"].map((s) => (
+                                <button
+                                    key={s}
+                                    type="button"
+                                    onClick={() => setStatus(o, s)}
+                                    className="min-h-[38px] text-[11px] px-3 py-1.5 rounded-full border border-[#271811]/18 bg-[#FFFFFF] hover:bg-[#271811] hover:text-[#FAF6F0] transition-colors font-semibold uppercase tracking-wider"
+                                >
+                                    {s}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+                {orders.length === 0 && (
+                    <div className="editorial-card bg-[#FAF6F0] p-8 text-center text-sm text-[#6A584C]">
+                        No orders yet.
+                    </div>
+                )}
+            </div>
+
+            {/* Desktop Order Table (md+) */}
+            <div className="hidden md:block editorial-card bg-[#FAF6F0] overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead className="bg-[#271811] text-[#FAF6F0] text-[10px] uppercase tracking-[0.18em]">
                         <tr>

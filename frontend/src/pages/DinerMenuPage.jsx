@@ -4,7 +4,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import {
     ArrowLeft, CheckCircle, Cube, MapPin, Minus, Plus,
-    ShoppingBag, Sparkle, VideoCamera, X
+    ShoppingBag, VideoCamera, X
 } from "@phosphor-icons/react";
 import { API } from "../lib/api";
 import ModelViewer from "../components/ModelViewer";
@@ -123,7 +123,7 @@ export default function DinerMenuPage() {
         >
             {/* Editorial Hero Header */}
             <div className="relative">
-                <div className="h-48 md:h-64 bg-[#271811] overflow-hidden relative">
+                <div className="h-32 sm:h-48 md:h-56 bg-[#271811] overflow-hidden relative">
                     <img
                         src={tenant.hero_image}
                         alt={tenant.name}
@@ -133,7 +133,7 @@ export default function DinerMenuPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#271811]/70 via-[#271811]/15 to-[#271811]/35" />
                 </div>
 
-                <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between max-w-2xl mx-auto">
+                <div className="absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between max-w-2xl mx-auto">
                     <button
                         type="button"
                         onClick={() => nav("/")}
@@ -151,29 +151,25 @@ export default function DinerMenuPage() {
                     )}
                 </div>
 
-                <div className="max-w-2xl mx-auto px-4 sm:px-5 -mt-14 relative z-10">
-                    <div className="glass-linen rounded-3xl border border-[#271811]/12 p-5 sm:p-6 shadow-[0_18px_42px_-16px_rgba(39,24,17,0.20)]">
-                        <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#9A4D2E]">
-                            Now Serving
+                <div className="max-w-2xl mx-auto px-4 sm:px-5 -mt-10 sm:-mt-14 relative z-10">
+                    <div className="glass-linen rounded-2xl sm:rounded-3xl border border-[#271811]/12 p-4 sm:p-5 shadow-[0_18px_42px_-16px_rgba(39,24,17,0.20)] flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <div className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#9A4D2E]">
+                                Now Serving
+                            </div>
+                            <h1 className="font-editorial text-3xl sm:text-4xl mt-0.5 text-[#271811] leading-tight truncate">
+                                {tenant.name}
+                            </h1>
                         </div>
-                        <h1 className="font-editorial text-4xl sm:text-5xl mt-1 text-[#271811] leading-tight">
-                            {tenant.name}
-                        </h1>
-                        <p className="text-sm text-[#6A584C] mt-1.5 font-medium">{tenant.tagline}</p>
-                        <div className="mt-4 flex flex-wrap items-center gap-2">
-                            <span className="editorial-tag">
-                                <Cube size={12} weight="bold" className="text-[#9A4D2E]" /> WebAR 1:1
-                            </span>
-                            <span className="editorial-tag">
-                                {data.dishes.length} Dishes
-                            </span>
-                        </div>
+                        <span className="editorial-tag shrink-0">
+                            <Cube size={12} weight="bold" className="text-[#9A4D2E]" /> WebAR
+                        </span>
                     </div>
                 </div>
             </div>
 
             {/* Category Pill Strip */}
-            <div className="max-w-2xl mx-auto px-4 sm:px-5 mt-6 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <div className="max-w-2xl mx-auto px-4 sm:px-5 mt-4 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 <div className="flex gap-2 whitespace-nowrap pb-1">
                     <CatPill
                         active={selectedCat === "all"}
@@ -193,66 +189,21 @@ export default function DinerMenuPage() {
                 </div>
             </div>
 
-            {/* Editorial Dish Feed */}
-            <div className="max-w-2xl mx-auto px-4 sm:px-5 mt-5 space-y-4">
+            {/* Compact Table-QR Dish Feed */}
+            <div className="max-w-2xl mx-auto px-4 sm:px-5 mt-4 space-y-2.5">
                 {shownDishes.map((d) => {
                     const has3D = d.model_status === "ready" && d.model_url;
+                    const inCart = cart.find((x) => x.dish_id === d.id);
                     return (
                         <div
                             key={d.id}
-                            className="editorial-card bg-[#FAF6F0]/95 overflow-hidden flex transition-all duration-200 hover:border-[#271811]/25 group"
+                            className="rounded-2xl bg-[#FAF6F0]/95 border border-[#271811]/10 p-2.5 sm:p-3 flex items-center gap-3 shadow-[0_8px_22px_-16px_rgba(39,24,17,0.16)] transition-colors hover:border-[#271811]/25 group"
                             data-testid={`diner-dish-${d.id}`}
                         >
-                            <div className="flex-1 p-4 sm:p-5 min-w-0 flex flex-col justify-between">
-                                <div>
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        {d.is_signature && (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#271811] text-[#FAF6F0] text-[10px] font-bold uppercase tracking-[0.14em]">
-                                                <Sparkle size={10} weight="fill" className="text-[#D29876]" />
-                                                Signature
-                                            </span>
-                                        )}
-                                        {has3D && (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAE0D0] text-[#9A4D2E] text-[10px] font-bold uppercase tracking-[0.14em]">
-                                                <Cube size={11} weight="bold" /> 3D AR
-                                            </span>
-                                        )}
-                                    </div>
-                                    <h2 className="font-editorial text-2xl mt-2 truncate text-[#271811]">{d.name}</h2>
-                                    <p className="text-xs text-[#6A584C] mt-1 line-clamp-2 leading-relaxed">{d.description}</p>
-                                </div>
-
-                                <div className="mt-4 flex items-center justify-between gap-2 pt-1 flex-wrap">
-                                    <div className="font-mono text-lg font-bold text-[#9A4D2E] tabular-nums">
-                                        ₹{d.price.toFixed(2)}
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        {has3D && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setDetail(d)}
-                                                className="btn-outline-espresso px-3 py-1.5 text-[11px] inline-flex items-center gap-1.5 min-h-[36px]"
-                                                data-testid={`diner-preview-${d.id}`}
-                                            >
-                                                <Cube size={13} weight="bold" /> 3D View
-                                            </button>
-                                        )}
-                                        <button
-                                            type="button"
-                                            onClick={() => addToCart(d)}
-                                            className="btn-espresso px-4 py-1.5 text-[11px] min-h-[36px]"
-                                            data-testid={`diner-add-${d.id}`}
-                                        >
-                                            Add +
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
                             <button
                                 type="button"
                                 onClick={() => (has3D ? setDetail(d) : addToCart(d))}
-                                className="w-28 sm:w-36 bg-[#EAE0D0] shrink-0 relative overflow-hidden"
+                                className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#EAE0D0] shrink-0 relative overflow-hidden"
                                 aria-label={`View ${d.name}`}
                             >
                                 <img
@@ -261,12 +212,65 @@ export default function DinerMenuPage() {
                                     onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = FALLBACK_DISH_IMG; }}
                                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
-                                {has3D && (
-                                    <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#271811]/85 text-[#FAF6F0] flex items-center gap-1 text-[10px] font-bold backdrop-blur-sm">
-                                        <Cube size={11} weight="bold" className="text-[#D29876]" /> 3D
-                                    </div>
-                                )}
                             </button>
+
+                            <div className="min-w-0 flex-1">
+                                <h2 className="font-editorial text-[17px] sm:text-xl font-semibold text-[#271811] leading-tight line-clamp-2">
+                                    {d.name}
+                                </h2>
+                                <div className="mt-1.5 flex items-center justify-between gap-2">
+                                    <div className="font-mono text-sm font-bold text-[#9A4D2E] tabular-nums">
+                                        ₹{d.price.toFixed(2)}
+                                    </div>
+                                    <div className="shrink-0 flex items-center gap-1.5">
+                                        {has3D && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setDetail(d)}
+                                                className="btn-outline-espresso h-8 px-2.5 text-[11px] font-bold inline-flex items-center gap-1"
+                                                data-testid={`diner-preview-${d.id}`}
+                                            >
+                                                <Cube size={12} weight="bold" className="text-[#9A4D2E]" />
+                                                <span>3D</span>
+                                            </button>
+                                        )}
+
+                                        {inCart ? (
+                                            <div className="inline-flex items-center gap-1 bg-[#271811] text-[#FAF6F0] rounded-full px-1 h-8">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => updateQty(d.id, -1)}
+                                                    className="w-6 h-6 rounded-full hover:bg-[#FAF6F0]/15 grid place-items-center active:scale-90 transition-transform"
+                                                    aria-label={`Remove one ${d.name}`}
+                                                >
+                                                    <Minus size={11} weight="bold" />
+                                                </button>
+                                                <span className="font-mono text-xs font-bold min-w-[14px] text-center tabular-nums">
+                                                    {inCart.qty}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => addToCart(d)}
+                                                    className="w-6 h-6 rounded-full hover:bg-[#FAF6F0]/15 grid place-items-center active:scale-90 transition-transform"
+                                                    data-testid={`diner-add-${d.id}`}
+                                                    aria-label={`Add one more ${d.name}`}
+                                                >
+                                                    <Plus size={11} weight="bold" />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => addToCart(d)}
+                                                className="btn-espresso h-8 px-3 text-[11px] font-bold"
+                                                data-testid={`diner-add-${d.id}`}
+                                            >
+                                                Add +
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     );
                 })}
